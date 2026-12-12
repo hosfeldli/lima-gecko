@@ -92,6 +92,7 @@ var gProfiles = {
   },
 
   toggleProfileMenus(isEnabled) {
+    isEnabled &&= Services.prefs.getBoolPref("browser.profiles.enabled", false);
     let profilesMenu = document.getElementById("profiles-menu");
     profilesMenu.hidden = !isEnabled;
   },
