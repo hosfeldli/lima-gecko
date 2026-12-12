@@ -98,6 +98,7 @@
 
       let slot = this.shadowRoot.querySelector("slot");
       let overflowObserver = new ResizeObserver(_ => {
+        if (this.id == 'tabbrowser-arrowscrollbox') return; // zen: do NOT underflow/overflow on tabbrowser-arrowscrollbox
         let contentSize =
           slot.getBoundingClientRect()[this.#verticalMode ? "height" : "width"];
         // NOTE(emilio): This should be contentSize > scrollClientSize, but due
@@ -123,6 +124,11 @@
       });
       overflowObserver.observe(slot);
       overflowObserver.observe(this.scrollbox);
+    }
+
+    connectedMoveCallback() {
+      // See gh-13015, define connectedMoveCallback to prevent connectedCallback
+      // from being called when using moveBefore.
     }
 
     connectedCallback() {
@@ -666,7 +672,7 @@
 
     on_wheel(event) {
       // Don't consume the event if we can't scroll.
-      if (!this.overflowing) {
+      if (!this.overflowing || this.id === 'tabbrowser-arrowscrollbox' || ((event.deltaY == 0 || window.gZenWorkspaces?._swipeManager?.isGestureActive) && this.classList.contains('workspace-arrowscrollbox'))) {
         return;
       }
 
