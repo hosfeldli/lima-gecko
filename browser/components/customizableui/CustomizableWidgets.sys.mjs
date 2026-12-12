@@ -698,15 +698,14 @@ if (Services.prefs.getBoolPref("identity.fxaccounts.enabled")) {
 
 let preferencesButton = {
   id: "preferences-button",
-  l10nId: "toolbar-settings-button",
+  l10nId: "toolbar-settings-button2",
+  l10nIdWithoutShortcut: "toolbar-settings-button-without-shortcut",
+  shortcutId: "key_preferences",
   onCommand(aEvent) {
     let win = aEvent.target.documentGlobal;
     win.openPreferences(undefined);
   },
 };
-if (AppConstants.platform == "macosx") {
-  preferencesButton.shortcutId = "key_preferencesCmdMac";
-}
 CustomizableWidgets.push(preferencesButton);
 
 if (Services.prefs.getBoolPref("privacy.panicButton.enabled")) {

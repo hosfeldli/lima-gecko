@@ -1134,13 +1134,10 @@ repair-text-encoding-button =
 ## Customize Toolbar Buttons
 
 # Variables:
-#  $shortcut (String): keyboard shortcut to open settings (only on macOS)
-toolbar-settings-button =
+#  $shortcut (String): keyboard shortcut to open settings
+toolbar-settings-button2 =
   .label = Settings
-  .tooltiptext = { PLATFORM() ->
-      [macos] Open settings ({ $shortcut })
-     *[other] Open settings
-  }
+  .tooltiptext = Open settings ({ $shortcut })
 
 toolbar-overflow-customize-button =
   .label = Customize toolbar…
@@ -1260,6 +1257,10 @@ toolbar-button-copy =
 toolbar-button-paste =
   .label = Paste
   .tooltiptext = Paste ({ $shortcut })
+
+toolbar-settings-button-without-shortcut =
+  .label = Settings
+  .tooltiptext = Open settings
 
 ## EME notification panel
 

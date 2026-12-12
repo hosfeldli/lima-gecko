@@ -121,7 +121,9 @@
                 hidden="true" data-l10n-id="menu-edit-bidi-switch-text-direction"/>
 #if defined(XP_UNIX) && !defined(XP_MACOSX)
       <menuseparator/>
-      <menuitem id="menu_preferences" data-l10n-id="menu-settings" />
+      <menuitem id="menu_preferences"
+                key="key_preferences"
+                data-l10n-id="menu-settings" />
 #endif
     </menupopup>
   </menu>
@@ -408,6 +410,7 @@
 #ifndef XP_UNIX
       <menuseparator id="prefSep"/>
       <menuitem id="menu_preferences"
+                key="key_preferences"
                 data-l10n-id="menu-settings"/>
 #endif
 #ifdef MOZ_DEBUG
@@ -487,10 +490,10 @@
   <box id="mac-application-menu-items" hidden="true">
     <menuitem id="menu_preferences"
               data-l10n-id="menu-application-preferences"
-              key="key_preferencesCmdMac"/>
+              key="key_preferences"/>
     <menuitem id="menu_settings"
               data-l10n-id="menu-application-settings"
-              key="key_preferencesCmdMac"/>
+              key="key_preferences"/>
     <menuitem id="menu_setAsDefault"
               data-l10n-id="menu-application-set-as-default"/>
     <menuitem id="menu_referralsPage"

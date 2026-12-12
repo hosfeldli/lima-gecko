@@ -450,6 +450,10 @@ document.addEventListener(
         case "key_openHelpMac":
           openHelpLink("firefox-osxkey");
           break;
+
+        case "key_preferences":
+          openPreferences(undefined);
+          break;
       }
     });
   },

@@ -407,6 +407,17 @@
 #endif
     command="windowRecordingCmd"/>
 #endif
+# On macOS, this builds the Application menu and is handled natively. It has no
+# default shortcut on Linux, but can be assigned in about:keyboard.
+    <key id="key_preferences"
+#if defined(XP_MACOSX) || defined(XP_WIN) || defined(XP_UNIX)
+         data-l10n-id="preferences-shortcut"
+         modifiers="accel"
+#endif
+#ifdef XP_MACOSX
+         internal="true"
+#endif
+         />
 #ifdef XP_MACOSX
     <key id="key_minimizeWindow"
          command="cmd_minimizeWindow"
@@ -414,10 +425,6 @@
          modifiers="accel"
          internal="true"/>
     <!-- These are used to build the Application menu -->
-    <key id="key_preferencesCmdMac"
-         data-l10n-id="preferences-shortcut"
-         modifiers="accel"
-         internal="true"/>
     <key id="key_hideThisAppCmdMac"
          data-l10n-id="hide-app-shortcut"
          modifiers="accel"
