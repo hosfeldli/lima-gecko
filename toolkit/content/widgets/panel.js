@@ -136,7 +136,19 @@
           let anchorRoot =
             this.anchorNode.closest("toolbarbutton, .anchor-root") ||
             this.anchorNode;
+          let toolbox = anchorRoot.closest("#navigator-toolbox");
+          if (toolbox && toolbox.documentGlobal.gZenCompactModeManager?.preference) {
+            // Disable transitions for now, see gh-11667
+            toolbox.style.transition = "none";
+            toolbox.setAttribute("zen-compact-mode-active", "true");
+            anchorRoot.documentGlobal.setTimeout(() => {
+              toolbox.style.transition = "";
+            }, 0);
+          }
           anchorRoot.setAttribute("open", "true");
+          if (anchorRoot.closest("#urlbar") && window.gURLBar) {
+            gURLBar.setAttribute("has-popup-open", "true");
+          }
         }
 
         if (this.getAttribute("animate") != "false") {
@@ -183,6 +195,9 @@
             this.anchorNode.closest("toolbarbutton, .anchor-root") ||
             this.anchorNode;
           anchorRoot.removeAttribute("open");
+          if (anchorRoot.closest("#urlbar") && window.gURLBar) {
+            gURLBar.removeAttribute("has-popup-open");
+          }
         }
       }
 
