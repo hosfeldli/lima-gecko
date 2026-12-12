@@ -2,6 +2,9 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
+urlbar-search-mode-workspaces = Spaces
+urlbar-search-mode-workspaces-en = Spaces
+
 ### These strings are related to the Firefox Suggest feature. Firefox Suggest
 ### shows recommended and sponsored third-party results in the address bar
 ### panel. It also shows headings/labels above different groups of results. For
