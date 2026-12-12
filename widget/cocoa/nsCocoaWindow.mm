@@ -92,9 +92,13 @@
 #include "mozilla/StaticPrefs_mozilla.h"
 #include "mozilla/StaticPrefs_ui.h"
 #include "mozilla/StaticPrefs_widget.h"
+#include "mozilla/StaticPrefs_zen.h"
 #include "mozilla/WritingModes.h"
 #include "mozilla/dom/Document.h"
 #include "mozilla/layers/CompositorBridgeChild.h"
+#include "mozilla/ZenCommonUtils.h"
+#include "mozilla/nsZenDragAndDrop.h"
+#include "nsContentUtils.h"
 #include "mozilla/widget/Screen.h"
 
 #ifdef ACCESSIBILITY
@@ -1470,6 +1474,131 @@ mozilla::VibrancyManager& nsCocoaWindow::EnsureVibrancyManager() {
   return self.bounds;
 }
 @end
+
+@interface ZenWindowMaterialView : NSVisualEffectView
+- (void)prefChanged;
+@end
+
+static void ZenWindowMaterialPrefChanged(const char* aPref, void* aClosure) {
+  [static_cast<ZenWindowMaterialView*>(aClosure) prefChanged];
+}
+
+static constexpr nsLiteralCString kZenWindowMaterialPrefs[] = {
+    "zen.widget.macos.window-material"_ns,
+    "zen.view.grey-out-inactive-windows"_ns,
+};
+
+static NSVisualEffectMaterial ZenWindowMaterial() {
+  switch (StaticPrefs::zen_widget_macos_window_material()) {
+    case 1:
+      return NSVisualEffectMaterialHUDWindow;
+    case 2:
+      return NSVisualEffectMaterialFullScreenUI;
+    case 3:
+      return NSVisualEffectMaterialPopover;
+    case 4:
+      return NSVisualEffectMaterialMenu;
+    case 5:
+      return NSVisualEffectMaterialToolTip;
+    case 6:
+      return NSVisualEffectMaterialHeaderView;
+    case 7:
+    default:
+      return NSVisualEffectMaterialUnderWindowBackground;
+  }
+}
+
+@implementation ZenWindowMaterialView
+- (instancetype)initWithFrame:(NSRect)aRect {
+  self = [super initWithFrame:aRect];
+  self.appearance = nil;
+  self.emphasized = NO;
+  self.blendingMode = NSVisualEffectBlendingModeBehindWindow;
+  [self prefChanged];
+  for (const auto& pref : kZenWindowMaterialPrefs) {
+    Preferences::RegisterCallback(ZenWindowMaterialPrefChanged, pref, self);
+  }
+  return self;
+}
+
+- (void)dealloc {
+  for (const auto& pref : kZenWindowMaterialPrefs) {
+    Preferences::UnregisterCallback(ZenWindowMaterialPrefChanged, pref, self);
+  }
+  [super dealloc];
+}
+
+- (void)prefChanged {
+  self.state = StaticPrefs::zen_view_grey_out_inactive_windows()
+                   ? NSVisualEffectStateFollowsWindowActiveState
+                   : NSVisualEffectStateActive;
+  self.material = ZenWindowMaterial();
+}
+@end
+
+static void ZenWindowVibrancyPrefChanged(const char* aPref, void* aClosure) {
+  static_cast<nsCocoaWindow*>(aClosure)->UpdateWindowMaterial();
+}
+
+void nsCocoaWindow::SetWindowClass(const nsAString& aXulWinType,
+                                   const nsAString& aXulWinClass,
+                                   const nsAString& aXulWinName) {
+  if (mWindow && aXulWinType.EqualsLiteral("Zen:BoostEditor")) {
+    [mWindow setZenNeverMain:YES];
+    mWindow.styleMask |= NSWindowStyleMaskNonactivatingPanel;
+    return;
+  }
+  if (mWindowType != WindowType::TopLevel || mIsBrowserWindow ||
+      !aXulWinType.EqualsLiteral("navigator:browser")) {
+    return;
+  }
+  mIsBrowserWindow = true;
+  Preferences::RegisterCallback(ZenWindowVibrancyPrefChanged,
+                                "zen.widget.macos.window-vibrancy", this);
+  UpdateWindowMaterial();
+}
+
+bool nsCocoaWindow::ZenShouldZoom() {
+  if (!mFloatsOverFullscreenApplications || !mWidgetListener) {
+    return true;
+  }
+  RefPtr<PresShell> presShell = mWidgetListener->GetPresShell();
+  RefPtr<Document> doc = presShell ? presShell->GetDocument() : nullptr;
+  if (!doc) {
+    return true;
+  }
+  bool shouldZoom = true;
+  nsContentUtils::DispatchTrustedEvent(doc, doc, u"ZenWindowWillZoom"_ns,
+                                       CanBubble::eYes, Cancelable::eYes,
+                                       &shouldZoom);
+  return shouldZoom;
+}
+
+void nsCocoaWindow::UpdateWindowMaterial() {
+  NS_OBJC_BEGIN_TRY_IGNORE_BLOCK;
+
+  if (!mWindow) {
+    return;
+  }
+  bool wanted = StaticPrefs::zen_widget_macos_window_vibrancy();
+  if (wanted ==
+      [mWindow.contentView isKindOfClass:[ZenWindowMaterialView class]]) {
+    return;
+  }
+
+  NSRect frame = mWindow.contentView.frame;
+  NSView* wrapper = wanted ? [[ZenWindowMaterialView alloc] initWithFrame:frame]
+                           : [[NSView alloc] initWithFrame:frame];
+  wrapper.wantsLayer = YES;
+  for (NSView* view in [mWindow contentViewContents]) {
+    [view removeFromSuperviewWithoutNeedingDisplay];
+    [wrapper addSubview:view];
+  }
+  mWindow.contentView = wrapper;
+  [wrapper release];
+
+  NS_OBJC_END_TRY_IGNORE_BLOCK;
+}
 
 void nsCocoaWindow::UpdateWindowDraggingRegion(
     const LayoutDeviceIntRegion& aRegion) {
@@ -4059,7 +4188,9 @@ static gfx::IntPoint GetIntegerDeltaForEvent(NSEvent* aEvent) {
 // NSDraggingDestination
 - (NSDragOperation)draggingUpdated:(id<NSDraggingInfo>)sender {
   MOZ_LOG(sCocoaLog, LogLevel::Info, ("ChildView draggingUpdated: entered\n"));
-  return [self doDragAction:eDragOver sender:sender];
+  NSDragOperation operation = [self doDragAction:eDragOver sender:sender];
+  zen::PrepareDropLanding(sender);
+  return operation;
 }
 
 // NSDraggingDestination
@@ -4075,6 +4206,9 @@ static gfx::IntPoint GetIntegerDeltaForEvent(NSEvent* aEvent) {
 - (BOOL)performDragOperation:(id<NSDraggingInfo>)sender {
   nsAutoRetainCocoaObject kungFuDeathGrip(self);
   BOOL handled = [self doDragAction:eDrop sender:sender] != NSDragOperationNone;
+  if (handled) {
+    zen::LandDrop(sender);
+  }
   NS_IF_RELEASE(mDragService);
   return handled;
 }
@@ -5131,6 +5265,10 @@ void nsCocoaWindow::DestroyNativeWindow() {
 nsCocoaWindow::~nsCocoaWindow() {
   NS_OBJC_BEGIN_TRY_IGNORE_BLOCK;
 
+  if (mIsBrowserWindow) {
+    Preferences::UnregisterCallback(ZenWindowVibrancyPrefChanged,
+                                    "zen.widget.macos.window-vibrancy", this);
+  }
   RemoveAllChildren();
   if (mWindow && mWindowMadeHere) {
     CancelAllTransitions();
@@ -5825,7 +5963,9 @@ void nsCocoaWindow::Show(bool aState) {
     } else {
       NS_OBJC_BEGIN_TRY_IGNORE_BLOCK;
       EnsureFrameIsOnScreen();
-      if (mWindowType == WindowType::TopLevel &&
+      if ((mWindowType == WindowType::TopLevel ||
+           (mWindowType == WindowType::Dialog &&
+            mAnimationType == nsIWidget::eDocumentWindowAnimation)) &&
           [mWindow respondsToSelector:@selector(setAnimationBehavior:)]) {
         NSWindowAnimationBehavior behavior;
         if (mIsAnimationSuppressed) {
@@ -5834,6 +5974,10 @@ void nsCocoaWindow::Show(bool aState) {
           switch (mAnimationType) {
             case nsIWidget::eDocumentWindowAnimation:
               behavior = NSWindowAnimationBehaviorDocumentWindow;
+              break;
+            case nsIWidget::eAlertWindowAnimation:
+              behavior = NSWindowAnimationBehaviorNone;
+              zen::ScheduleWindowScaleIn(this);
               break;
             default:
               MOZ_FALLTHROUGH_ASSERT("unexpected mAnimationType value");
@@ -6179,6 +6323,19 @@ static CGSRemoveWindowsFromSpacesFunc GetCGSRemoveWindowsFromSpacesFunc() {
     lookedUpFunc = true;
   }
   return func;
+}
+
+bool zen::ZenCommonUtils::IsActiveSpaceFullScreenInternal() {
+  using CGSSpaceGetTypeFunc = int (*)(CGSConnection, CGSSpaceID);
+  static const int kCGSSpaceTypeFullScreen = 4;
+  static auto GetSpaceType =
+      (CGSSpaceGetTypeFunc)dlsym(RTLD_DEFAULT, "CGSSpaceGetType");
+  CGSGetActiveSpaceFunc GetActiveSpace = GetCGSGetActiveSpaceFunc();
+  if (!GetSpaceType || !GetActiveSpace) {
+    return false;
+  }
+  CGSConnection cid = _CGSDefaultConnection();
+  return GetSpaceType(cid, GetActiveSpace(cid)) == kCGSSpaceTypeFullScreen;
 }
 
 void nsCocoaWindow::GetWorkspaceID(nsAString& workspaceID) {
@@ -8338,6 +8495,9 @@ LayoutDeviceIntPoint nsCocoaWindow::GetNativeLockedPoint() {
 }
 
 - (BOOL)windowShouldZoom:(NSWindow*)window toFrame:(NSRect)proposedFrame {
+  if (mGeckoWindow && !mGeckoWindow->ZenShouldZoom()) {
+    return NO;
+  }
   if (!mHasEverBeenZoomed && window.isZoomed) {
     return NO;  // See bug 429954.
   }
@@ -8478,6 +8638,17 @@ static NSMutableSet* gSwizzledFrameViewClasses = nil;
   }
   NSUInteger keep = aStyleMask & NSWindowStyleMaskNonactivatingPanel;
   return [super _validateStyleMask:(aStyleMask & ~keep)] | keep;
+}
+
+- (void)setZenNeverMain:(BOOL)aValue {
+  mZenNeverMain = aValue;
+}
+
+- (BOOL)canBecomeMainWindow {
+  if (mZenNeverMain) {
+    return NO;
+  }
+  return [super canBecomeMainWindow];
 }
 
 // The Picture-in-Picture player is non-activating so that it can float over
