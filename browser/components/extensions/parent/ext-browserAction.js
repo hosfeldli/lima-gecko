@@ -515,7 +515,7 @@ this.browserAction = class extends ExtensionAPIPersistent {
       return;
     }
 
-    if (this.widget.areaType == CustomizableUI.TYPE_PANEL) {
+    if (this.widget.areaType == CustomizableUI.TYPE_PANEL || window.document.documentElement.hasAttribute("zen-little-window")) {
       await window.gUnifiedExtensions.openPanel(
         null,
         "extension_browser_action_popup"
