@@ -54,6 +54,7 @@
 #include "mozilla/TaskController.h"
 #include "mozilla/URLExtraData.h"
 #include "mozilla/UniquePtr.h"
+#include "mozilla/ZenGlobalShortcuts.h"
 #include "mozilla/dom/BindContext.h"
 #include "mozilla/dom/BorrowedAttrInfo.h"
 #include "mozilla/dom/CSSRuleBinding.h"
@@ -537,6 +538,7 @@ static void InvalidateKeysetHandlers(nsINode* aKeyset) {
   Element* keyset = Element::FromNodeOrNull(aKeyset);
   if (keyset && keyset->IsXULElement(nsGkAtoms::keyset)) {
     XULKeySetGlobalKeyListener::InvalidateHandlers(keyset);
+    zen::ZenGlobalShortcuts::RefreshKeyset(keyset);
   }
 }
 
