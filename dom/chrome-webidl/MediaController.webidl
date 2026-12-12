@@ -23,6 +23,12 @@ enum MediaControlKey {
   "setvolume",
 };
 
+dictionary MediaControllerPositionState {
+  required double duration;
+  required double playbackRate;
+  required double position;
+};
+
 /**
  * The reason a chrome caller is pausing the controller. "user" preserves the
  * existing user-initiated pause; the "system-*" values represent an
@@ -49,6 +55,7 @@ interface MediaController : EventTarget {
   readonly attribute boolean isPlaying;
   readonly attribute boolean isAnyMediaBeingControlled;
   readonly attribute MediaSessionPlaybackState playbackState;
+  readonly attribute boolean isBeingUsedInPIPModeOrFullscreen;
 
   // The effective audio-session type the tab is currently claiming. Chrome
   // consumers can use this to apply tab/application level audio-focus
@@ -58,6 +65,9 @@ interface MediaController : EventTarget {
 
   [Throws]
   MediaMetadataInit getMetadata();
+
+  [Throws]
+  MediaControllerPositionState getPositionState();
 
   [Frozen, Cached, Pure]
   readonly attribute sequence<MediaControlKey> supportedKeys;
