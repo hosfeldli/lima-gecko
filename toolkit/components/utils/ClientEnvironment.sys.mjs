@@ -131,7 +131,7 @@ export class ClientEnvironmentBase {
   }
 
   static get version() {
-    return AppConstants.MOZ_APP_VERSION_DISPLAY;
+    return Services.appinfo.platformVersion;
   }
 
   static get channel() {
