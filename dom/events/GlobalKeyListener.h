@@ -13,6 +13,10 @@
 
 class nsAtom;
 
+namespace zen {
+class ZenBlockedShortcuts;
+}  // namespace zen
+
 namespace mozilla {
 class EventListenerManager;
 class WidgetKeyboardEvent;
@@ -38,6 +42,8 @@ class KeyEventHandler;
  * when a keyboard event is received.
  */
 class GlobalKeyListener : public nsIDOMEventListener {
+  friend class zen::ZenBlockedShortcuts;
+
  public:
   explicit GlobalKeyListener(dom::EventTarget* aTarget);
 
@@ -71,6 +77,7 @@ class GlobalKeyListener : public nsIDOMEventListener {
     // Set to a Command that is found but may correspond to a different type
     // of keyboard event, this is set only for LookForCommand purpose.
     Maybe<Command> mRelevantCommand;
+    KeyEventHandler* mHandler = nullptr;
   };
 
   // walk the handlers, looking for one to handle the event
