@@ -27,6 +27,11 @@ class SimpleGestureEvent : public MouseEvent {
 
   uint32_t AllowedDirections() const;
   void SetAllowedDirections(uint32_t aAllowedDirections);
+  double SwipeSuccessThreshold() const;
+  void SetSwipeSuccessThreshold(double aSwipeSuccessThreshold);
+  double SwipeSuccessVelocityContribution() const;
+  void SetSwipeSuccessVelocityContribution(
+      double aSwipeSuccessVelocityContribution);
   uint32_t Direction() const;
   double Delta() const;
   uint32_t ClickCount() const;
