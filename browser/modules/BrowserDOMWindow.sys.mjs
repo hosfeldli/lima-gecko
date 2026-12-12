@@ -455,7 +455,7 @@ export class BrowserDOMWindow {
     // Passing a null-URI to only create the content window,
     // and pass true for aSkipLoad to prevent loading of
     // about:blank
-    return this.#getContentWindowOrOpenURIInFrame(
+    let res = this.#getContentWindowOrOpenURIInFrame(
       null,
       aParams,
       aWhere,
@@ -463,6 +463,10 @@ export class BrowserDOMWindow {
       aName,
       true
     );
+    if (typeof this.win?.gZenGlanceManager !== "undefined" && this.win.toolbar.visible) {
+      this.win.gZenGlanceManager.onTabOpen(res, aURI);
+    }
+    return res;
   }
 
   /**
