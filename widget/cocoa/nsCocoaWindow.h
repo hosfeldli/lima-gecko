@@ -146,6 +146,7 @@ class TextInputHandler;
   NSPopover* mPopover;
   NSViewController* mPopoverViewController;
   BOOL mUsePopover;
+  NSRect mLastPopoverRect;
 }
 
 - (id)initWithContentRect:(NSRect)contentRect

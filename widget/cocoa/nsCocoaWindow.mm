@@ -5946,7 +5946,6 @@ bool nsCocoaWindow::ShouldShowAsNSPopover() const {
   nsMenuPopupFrame* popupFrame = GetPopupFrame();
   return [mWindow isKindOfClass:[PopupWindow class]] &&
          [(PopupWindow*)mWindow usePopover] && popupFrame &&
-         popupFrame->ShouldFollowAnchor() &&
          !popupFrame->PopupElement().GetBoolAttr(nsGkAtoms::nonnative);
 }
 
@@ -9460,6 +9459,15 @@ static const NSUInteger kWindowShadowOptionsTooltip = 4;
   if (!mPopover) {
     return;
   }
+
+  if (!positioningRect.size.width && !positioningRect.size.height &&
+      mLastPopoverRect.size.width && mLastPopoverRect.size.height) {
+    // Sometimes, specially when downloading addons from unofficial sources,
+    // the popover is shown in a very fast motion and the positioningRect is
+    // empty.
+    positioningRect = mLastPopoverRect;
+  }
+  mLastPopoverRect = positioningRect;
 
   // Close existing popover if it's already shown
   if (mPopover.shown) {
