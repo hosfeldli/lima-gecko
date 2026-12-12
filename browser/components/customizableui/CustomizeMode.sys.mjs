@@ -511,7 +511,7 @@ export class CustomizeMode {
       this.#transitioning = true;
 
       let customizer = document.getElementById("customization-container");
-      let browser = document.getElementById("browser");
+      let browser = document.getElementById("tabbrowser-tabbox"); // ZEN: This fixes customizing mode!!! Dont remove it
       browser.hidden = true;
       customizer.hidden = false;
 
@@ -648,7 +648,7 @@ export class CustomizeMode {
     }
 
     let customizer = document.getElementById("customization-container");
-    let browser = document.getElementById("browser");
+    let browser = document.getElementById("tabbrowser-tabbox"); // ZEN: This fixes customizing mode!!! Dont remove it
     customizer.hidden = true;
     browser.hidden = false;
 
@@ -1184,6 +1184,7 @@ export class CustomizeMode {
     return (
       aNode.localName == "toolbarbutton" ||
       aNode.localName == "toolbaritem" ||
+      aNode.localName == "zen-workspace-icons" ||
       aNode.localName == "toolbarseparator" ||
       aNode.localName == "toolbarspring" ||
       aNode.localName == "toolbarspacer"
