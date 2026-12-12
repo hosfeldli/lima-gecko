@@ -21,6 +21,7 @@ Preferences.addAll([
   { id: "services.sync.engine.passwords", type: "bool" },
   { id: "services.sync.engine.addresses", type: "bool" },
   { id: "services.sync.engine.creditcards", type: "bool" },
+  { id: "services.sync.engine.spaces", type: "bool" },
 ]);
 
 if (Services.prefs.getBoolPref("services.sync.perDeviceEngineChoices", false)) {
