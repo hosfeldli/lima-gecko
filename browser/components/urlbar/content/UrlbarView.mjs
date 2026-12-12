@@ -846,7 +846,7 @@ export class UrlbarView {
       !this.input.value ||
       this.input.getAttribute("pageproxystate") == "valid"
     ) {
-      if (!this.isOpen && ["mousedown", "command"].includes(event.type)) {
+      if (!this.isOpen && ["mousedown", "click", "command"].includes(event.type)) {
         // Try to reuse the cached top-sites context. If it's not cached, then
         // there will be a gap of time between when the input is focused and
         // when the view opens that can be perceived as flicker.
@@ -1006,10 +1006,6 @@ export class UrlbarView {
     }
 
     // If search mode isn't active, close the view.
-    if (!this.input.searchMode) {
-      this.close();
-      return;
-    }
 
     // Search mode is active. Without results the view has nothing to show but
     // the one-offs, so open it only when they will show.
@@ -3428,6 +3424,8 @@ export class UrlbarView {
       if (row?.hasAttribute("row-selectable")) {
         row?.toggleAttribute("selected", true);
       }
+      // only scroll if its not already fully visible
+      element.scrollIntoView({ behavior: "smooth", block: "nearest" });
       if (element != row) {
         row?.toggleAttribute("descendant-selected", true);
       }
@@ -4103,7 +4101,7 @@ export class UrlbarView {
   }
 
   #enableOrDisableRowWrap() {
-    let wrap = getBoundsWithoutFlushing(this.input).width < 650;
+    let wrap = false;
     this.#rows.toggleAttribute("wrap", wrap);
     this.oneOffSearchButtons?.container.toggleAttribute("wrap", wrap);
   }
@@ -4746,6 +4744,13 @@ export class UrlbarView {
   }
 
   on_blur() {
+    if (
+      document.commandDispatcher.focusedElement ==
+        this.input.inputField &&
+      !UrlbarPrefs.get("closeOnWindowBlur")
+    ) {
+      return;
+    }
     // If the view is open without the input being focused, it will not close
     // automatically when the window loses focus. We might be in this state
     // after a Search Tip is shown on an engine homepage.
