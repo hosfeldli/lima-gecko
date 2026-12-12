@@ -12,6 +12,7 @@ ChromeUtils.defineLazyGetter(lazy, "gFluentStrings", function () {
   return new Localization([
     "branding/brand.ftl",
     "browser/migrationWizard.ftl",
+    "browser/zen-migration.ftl",
   ]);
 });
 
@@ -26,6 +27,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
     "chrome://browser/content/migration/migration-wizard-constants.mjs",
   PasswordFileMigrator:
     "moz-src:///browser/components/migration/FileMigrators.sys.mjs",
+  ZenMigrationUtils: "resource:///modules/zen/ZenMigrationUtils.sys.mjs",
 });
 
 if (AppConstants.platform == "macosx") {
@@ -893,6 +895,14 @@ export class MigrationWizardParent extends JSWindowActorParent {
           "migration-wizard-progress-success-payment-methods",
           {
             quantity,
+          }
+        );
+      }
+      case lazy.MigrationWizardConstants.DISPLAYED_RESOURCE_TYPES.ZEN_SPACES: {
+        return lazy.gFluentStrings.formatValue(
+          "migration-wizard-progress-success-zen-spaces",
+          {
+            quantity: lazy.ZenMigrationUtils.lastImportedSpaceCount,
           }
         );
       }
