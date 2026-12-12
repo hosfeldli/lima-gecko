@@ -108,6 +108,9 @@ export class MigrationWizard extends HTMLElement {
                 <label id="payment-methods" class="resource-type-label" data-resource-type="PAYMENT_METHODS">
                   <input type="checkbox"/><span data-l10n-id="migration-payment-methods-option-label"></span>
                 </label>
+                <label id="zen-spaces" class="resource-type-label" data-resource-type="ZEN_SPACES">
+                  <input type="checkbox"/><span data-l10n-id="migration-zen-spaces-option-label"></span>
+                </label>
               </fieldset>
             </details>
 
@@ -166,6 +169,13 @@ export class MigrationWizard extends HTMLElement {
               <div data-resource-type="PAYMENT_METHODS" class="resource-progress-group">
                 <span class="progress-icon-parent"><span class="progress-icon" role="img"></span></span>
                 <span data-l10n-id="migration-payment-methods-option-label"></span>
+                <span class="message-text text-deemphasized">&nbsp;</span>
+                <a class="support-text text-deemphasized"></a>
+              </div>
+
+              <div data-resource-type="ZEN_SPACES" class="resource-progress-group">
+                <span class="progress-icon-parent"><span class="progress-icon" role="img"></span></span>
+                <span data-l10n-id="migration-zen-spaces-option-label"></span>
                 <span class="message-text text-deemphasized">&nbsp;</span>
                 <a class="support-text text-deemphasized"></a>
               </div>
@@ -330,6 +340,7 @@ export class MigrationWizard extends HTMLElement {
     if (window.MozXULElement) {
       window.MozXULElement.insertFTLIfNeeded("branding/brand.ftl");
       window.MozXULElement.insertFTLIfNeeded("browser/migrationWizard.ftl");
+      window.MozXULElement.insertFTLIfNeeded("browser/zen-migration.ftl");
     }
     document.l10n.connectRoot(shadow);
 
@@ -416,9 +427,12 @@ export class MigrationWizard extends HTMLElement {
     }
   }
 
-  requestState() {
+  requestState(detail) {
     this.dispatchEvent(
-      new CustomEvent("MigrationWizard:RequestState", { bubbles: true })
+      new CustomEvent("MigrationWizard:RequestState", {
+        bubbles: true,
+        detail,
+      })
     );
   }
 
@@ -491,6 +505,7 @@ export class MigrationWizard extends HTMLElement {
 
     if (document.createXULElement) {
       let panel = document.createXULElement("panel");
+      panel.setAttribute("nonnative", "true");
       panel.appendChild(this.#browserProfileSelectorList);
       this.#shadowRoot.appendChild(panel);
     } else {
@@ -724,9 +739,14 @@ export class MigrationWizard extends HTMLElement {
     }
 
     if (state.migratorKey) {
-      let panelItem = this.#browserProfileSelectorList.querySelector(
-        `panel-item[key="${state.migratorKey}"]`
-      );
+      let panelItems = [
+        ...this.#browserProfileSelectorList.querySelectorAll(
+          `panel-item[key="${state.migratorKey}"]`
+        ),
+      ];
+      let panelItem =
+        panelItems.find(item => item.profile?.id == state.profileId) ||
+        panelItems[0];
       if (panelItem) {
         this.#onBrowserProfileSelectionChanged(panelItem);
       }
@@ -1293,6 +1313,8 @@ export class MigrationWizard extends HTMLElement {
         "migration-list-autofill-label",
       [MigrationWizardConstants.DISPLAYED_RESOURCE_TYPES.PAYMENT_METHODS]:
         "migration-list-payment-methods-label",
+      [MigrationWizardConstants.DISPLAYED_RESOURCE_TYPES.ZEN_SPACES]:
+        "migration-list-zen-spaces-label",
     };
 
     if (MigrationWizardConstants.USES_FAVORITES.includes(key)) {
