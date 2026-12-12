@@ -13,6 +13,10 @@ var BrowserCommands = {
     const where = BrowserUtils.whereToOpenLink(aEvent, false, true);
 
     if (where == "current") {
+      if (!gBrowser.webNavigation.canGoBack && gZenCommonActions.shouldCloseTabOnBack()) {
+        gBrowser.removeTab(gBrowser.selectedTab, { animate: true });
+        return;
+      }
       try {
         gBrowser.goBack();
       } catch (ex) {}
@@ -232,6 +236,7 @@ var BrowserCommands = {
       event?.button == 1 &&
       Services.prefs.getBoolPref("middlemouse.paste") &&
       gMiddleClickNewTabUsesPasteboard;
+    searchClipboard ||= gZenUIManager.newTabButtonWantsClipboard(event);
 
     let relatedToCurrent = false;
     let where = "tab";
@@ -250,6 +255,10 @@ var BrowserCommands = {
           where = "tab";
           break;
       }
+    }
+
+    if (gZenUIManager.handleNewTab(werePassedURL, searchClipboard, where)) {
+      return;
     }
 
     // A notification intended to be useful for modular peformance tracking
@@ -371,6 +380,14 @@ var BrowserCommands = {
         ),
         excludePinnedTabs,
       });
+      return;
+    }
+
+    if (gBrowser.selectedTab.hasAttribute("zen-empty-tab")) {
+      if (gBrowser.selectedTab.hasAttribute("split-view")) {
+        return;
+      }
+      gZenWorkspaces.handleTabCloseWindow();
       return;
     }
 
