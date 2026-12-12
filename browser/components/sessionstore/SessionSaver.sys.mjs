@@ -54,6 +54,7 @@ const lazy = XPCOMUtils.declareLazy({
     "moz-src:///browser/components/sessionstore/SessionStore.sys.mjs",
   sessionStoreLogger:
     "moz-src:///browser/components/sessionstore/SessionLogger.sys.mjs",
+  ZenSessionStore: "resource:///modules/zen/ZenSessionManager.sys.mjs",
   // Minimal interval between two save operations (in ms), while the user is
   // active.
   intervalWhileActive: {
@@ -255,7 +256,7 @@ class _SessionSaver {
     // Cancel any pending timeouts.
     this.cancel();
 
-    if (lazy.PrivateBrowsingUtils.permanentPrivateBrowsing) {
+    if (false) {
       // Don't save (or even collect) anything in permanent private
       // browsing mode
 
@@ -310,6 +311,7 @@ class _SessionSaver {
     this.#maybeClearCookiesAndStorage(state);
 
     Glean.sessionRestore.collectData.stopAndAccumulate(timerId);
+    lazy.ZenSessionStore.saveState(state);
     return this.#writeState(state);
   }
 
