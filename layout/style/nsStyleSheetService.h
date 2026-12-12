@@ -47,6 +47,8 @@ class nsStyleSheetService final : public nsIStyleSheetService,
 
   size_t SizeOfIncludingThis(mozilla::MallocSizeOf aMallocSizeOf) const;
 
+  void ZenMarkStylesAsChanged();
+
   static nsStyleSheetService* GetInstance();
   static nsStyleSheetService* gInstance;
 
