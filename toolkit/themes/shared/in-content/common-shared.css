@@ -30,6 +30,12 @@
   }
 }
 
+@media (prefers-color-scheme: dark) and (not (forced-colors)) {
+  :root[dialogroot] {
+    --background-color-canvas: var(--zen-dialog-background);
+  }
+}
+
 @media (forced-colors) {
   :host(.anonymous-content-host),
   :root {
@@ -137,7 +143,7 @@ xul|menulist {
   border-radius: var(--button-border-radius);
   background-color: var(--button-background-color);
   font-weight: normal;
-  padding: var(--button-padding);
+  padding: 0.7em 1em;
   text-decoration: none;
   margin: var(--space-xsmall) var(--space-small);
   /* Ensure font-size isn't overridden by widget styling (e.g. in forms.css) */
