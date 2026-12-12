@@ -9,7 +9,6 @@
   :root {
     @media not (prefers-contrast) {
       @media (prefers-color-scheme: light) {
-        --toolbar-background-color: var(--color-white);
       }
     }
   }
