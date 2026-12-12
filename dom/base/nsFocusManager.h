@@ -1014,6 +1014,8 @@ class nsFocusManager final : public nsIFocusManager,
   // keep track of a window while it is being lowered
   nsCOMPtr<nsPIDOMWindowOuter> mWindowBeingLowered;
 
+  nsCOMPtr<nsPIDOMWindowOuter> mZenWindowBeingRaised;
+
   // synchronized actions cannot be interrupted with events, so queue these up
   // and fire them later.
   nsTArray<nsDelayedBlurOrFocusEvent> mDelayedBlurFocusEvents;
