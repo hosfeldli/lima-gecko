@@ -507,7 +507,7 @@ export var ExtensionsUI = {
         // right after the panel opens can't accidentally grant permissions).
         autofocus: true,
         popupOptions: {
-          position: "bottomright topright",
+          position: window.gZenUIManager.panelUIPosition(),
         },
         // Pass additional options used internally by the
         // addon-webext-permissions-notification custom element
