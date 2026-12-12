@@ -219,6 +219,7 @@ BrowserGlue.prototype = {
         this._openPreferences("privacy-permissions");
         break;
       case "final-ui-startup":
+        ChromeUtils.importESModule("resource:///modules/LimaSourceBootstrap.sys.mjs").startLima();
         this._beforeUIStartup();
         break;
       case "browser-delayed-startup-finished":
