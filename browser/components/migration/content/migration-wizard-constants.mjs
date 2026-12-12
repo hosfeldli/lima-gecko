@@ -58,6 +58,7 @@ export const MigrationWizardConstants = Object.freeze({
     BOOKMARKS: "BOOKMARKS",
     PAYMENT_METHODS: "PAYMENT_METHODS",
     EXTENSIONS: "EXTENSIONS",
+    ZEN_SPACES: "ZEN_SPACES",
 
     COOKIES: "COOKIES",
     SESSION: "SESSION",
