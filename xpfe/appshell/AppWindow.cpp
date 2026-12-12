@@ -1445,6 +1445,13 @@ void AppWindow::SyncOneShotAttributesToWidget() {
     NS_ENSURE_TRUE_VOID(mWindow);
   }
 
+  if (windowElement->HasAttribute(u"macfloatsoverfullscreen"_ns)) {
+    nsAutoString value;
+    windowElement->GetAttribute(u"macfloatsoverfullscreen"_ns, value);
+    mWindow->SetFloatsOverFullscreenApplications(!value.EqualsLiteral("false"));
+    NS_ENSURE_TRUE_VOID(mWindow);
+  }
+
   // "macpreventappswitching" attribute
   windowElement->GetAttribute(u"macpreventappswitching"_ns, attr);
   mWindow->SetPreventAppSwitching(attr.EqualsLiteral("true"));

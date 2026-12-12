@@ -474,6 +474,7 @@ class nsCocoaWindow final : public nsIWidget {
   void SetColorScheme(const mozilla::Maybe<mozilla::ColorScheme>&) override;
   bool GetSupportsNativeFullscreen();
   void SetSupportsNativeFullscreen(bool aShow) override;
+  void SetFloatsOverFullscreenApplications(bool aFloats) override;
   void SetPreventAppSwitching(bool aShouldPreventAppSwitching) override;
   void SetWindowAnimationType(WindowAnimationType aType) override;
   void SetHideTitlebarSeparator(bool) override;
@@ -494,6 +495,10 @@ class nsCocoaWindow final : public nsIWidget {
   bool IsModal() const { return mModal; }
   bool IsMediaPiPWindow() const {
     return mPiPType == mozilla::widget::PiPType::MediaPiP;
+  }
+
+  bool FloatsOverFullscreenApplications() const {
+    return mFloatsOverFullscreenApplications;
   }
 
   NSWindow* GetCocoaWindow() { return [[mWindow retain] autorelease]; }
@@ -702,6 +707,7 @@ class nsCocoaWindow final : public nsIWidget {
   // show (e.g. a window created by detaching a tab from a fullscreen window).
   bool mIsInitialFullscreenSuppressed = false;
   bool mWasShown = false;
+  bool mFloatsOverFullscreenApplications = false;
 
   int32_t mNumModalDescendants = 0;
 
