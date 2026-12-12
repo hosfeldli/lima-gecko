@@ -2176,6 +2176,7 @@ class TabManagerBase {
    */
   addActiveTabPermission(nativeTab) {
     let tab = this.getWrapper(nativeTab);
+    if (!tab) return; // Empty tabs aren't tracked, nothing to add
     if (
       this.extension.hasPermission("activeTab") ||
       (this.extension.originControls &&
@@ -2197,7 +2198,9 @@ class TabManagerBase {
    *        The native tab for which to revoke permissions.
    */
   revokeActiveTabPermission(nativeTab) {
-    this.getWrapper(nativeTab).activeTabWindowID = null;
+    let wrapper = this.getWrapper(nativeTab);
+    if (!wrapper) return; // Empty tabs arent tracked, nothing to revoke
+    wrapper.activeTabWindowID = null;
   }
 
   /**
@@ -2210,7 +2213,9 @@ class TabManagerBase {
    *        True if the extension has activeTab permissions for this tab.
    */
   hasActiveTabPermission(nativeTab) {
-    return this.getWrapper(nativeTab).hasActiveTabPermission;
+    let wrapper = this.getWrapper(nativeTab);
+    if (!wrapper) return false; // Empty tabs arent tracked, nothing to check
+    return wrapper.hasActiveTabPermission;
   }
 
   /**
@@ -2221,6 +2226,7 @@ class TabManagerBase {
    */
   activateScripts(nativeTab) {
     let tab = this.getWrapper(nativeTab);
+    if (!tab) return; // Empty tabs aren't tracked, nothing to activate
     if (
       this.extension.originControls &&
       !tab.matchesHostPermission &&
@@ -2253,7 +2259,9 @@ class TabManagerBase {
    *        True if the extension has permissions for this tab.
    */
   hasTabPermission(nativeTab) {
-    return this.getWrapper(nativeTab).hasTabPermission;
+    let wrapper = this.getWrapper(nativeTab);
+    if (!wrapper) return false; // Empty tabs arent tracked, nothing to check
+    return wrapper.hasTabPermission;
   }
 
   /**
@@ -2300,7 +2308,9 @@ class TabManagerBase {
    * @returns {object}
    */
   convert(nativeTab, fallbackTabSize = null) {
-    return this.getWrapper(nativeTab).convert(fallbackTabSize);
+    let wrapper = this.getWrapper(nativeTab);
+    if (!wrapper) return null; // Empty tabs aren't tracked, can't convert
+    return wrapper.convert(fallbackTabSize);
   }
 
   /**
