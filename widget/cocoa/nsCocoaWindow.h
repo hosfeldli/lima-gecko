@@ -56,6 +56,7 @@ class TextInputHandler;
   NSRect mDirtyRect;
 
   BOOL mIsAnimationSuppressed;
+  BOOL mZenNeverMain;
 
   nsTouchBar* mTouchBar;
 }
@@ -89,6 +90,8 @@ class TextInputHandler;
 
 - (void)setIsAnimationSuppressed:(BOOL)aValue;
 - (BOOL)isAnimationSuppressed;
+
+- (void)setZenNeverMain:(BOOL)aValue;
 
 // Returns an autoreleased NSArray containing the NSViews that we consider the
 // "contents" of this window. All views in the returned array are subviews of
@@ -481,6 +484,11 @@ class nsCocoaWindow final : public nsIWidget {
   void SetHideTitlebarSeparator(bool) override;
   bool IsMacTitlebarDirectionRTL() override;
   void SetCustomTitlebar(bool) override;
+  void SetWindowClass(const nsAString& aXulWinType,
+                      const nsAString& aXulWinClass,
+                      const nsAString& aXulWinName) override;
+  void UpdateWindowMaterial();
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY bool ZenShouldZoom();
   void UpdateThemeGeometries(
       const nsTArray<ThemeGeometry>& aThemeGeometries) override;
   void LockAspectRatio(bool aShouldLock) override;
@@ -697,6 +705,7 @@ class nsCocoaWindow final : public nsIWidget {
   bool mInResize = false;           // true if in a call to DoResize().
   bool mWindowTransformIsIdentity = true;
   bool mAlwaysOnTop = false;
+  bool mIsBrowserWindow = false;
   // Whether hiding the OS chrome for this window should also keep the user
   // from switching to another application. Set from the window's attributes
   // before it can go fullscreen, so a hide and its matching unhide always
