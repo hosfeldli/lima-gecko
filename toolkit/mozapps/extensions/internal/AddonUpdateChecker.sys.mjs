@@ -558,7 +558,7 @@ export var AddonUpdateChecker = {
     aIgnoreStrictCompat
   ) {
     if (!aAppVersion) {
-      aAppVersion = Services.appinfo.version;
+      aAppVersion = Services.appinfo.platformVersion;
     }
     if (!aPlatformVersion) {
       aPlatformVersion = Services.appinfo.platformVersion;
