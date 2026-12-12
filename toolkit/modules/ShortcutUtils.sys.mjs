@@ -423,13 +423,11 @@ export var ShortcutUtils = {
         }
         break;
       case event.DOM_VK_UP: // fall through
-      case event.DOM_VK_LEFT:
         if (metaAltAccel) {
           return ShortcutUtils.PREVIOUS_TAB;
         }
         break;
       case event.DOM_VK_DOWN: // fall through
-      case event.DOM_VK_RIGHT:
         if (metaAltAccel) {
           return ShortcutUtils.NEXT_TAB;
         }
