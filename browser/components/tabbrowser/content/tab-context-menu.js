@@ -896,13 +896,15 @@ var TabContextMenu = {
     );
     contextUnpinSelectedTabs.hidden =
       !this.contextTab.pinned || !this.multiselected;
-
+    gZenViewSplitter.updateContextMenuItems();
+    gZenPinnedTabManager.updatePinnedTabContextMenu(this.contextTab);
     // Build Ask Chat items. The classic layout shows the full ask-chat submenu
     // (#context_askChat); the alt layout shows only a flat "Summarize Page" item
     // (#context_askChatSummarize). Hide whichever one this layout doesn't use so
     // a pref toggle reverses cleanly.
     if (!this._altTabContextMenu) {
       document.getElementById("context_askChatSummarize").hidden = true;
+      document.getElementById("context_aiSeparator").hidden = true;
       TabContextMenu.GenAI.buildTabMenu(
         document.getElementById("context_askChat"),
         this
