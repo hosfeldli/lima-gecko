@@ -287,7 +287,41 @@ SubDialog.prototype = {
     this._closingPromise = new Promise(resolve => {
       this._resolveClosePromise = resolve;
     });
+    if (!this._zenAnimateClose(() => this._zenFinishClose(aEvent))) {
+      this._zenFinishClose(aEvent);
+    }
+  },
 
+  _zenAnimateClose(aDone) {
+    let box = this._box;
+    if (
+      !box?.classList.contains("dialogBox") ||
+      !this._frame.contentWindow ||
+      this._window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return false;
+    }
+    let finished = false;
+    let onAnimationEnd = aEvent => {
+      if (aEvent.target == box) {
+        finish();
+      }
+    };
+    let finish = () => {
+      if (finished) {
+        return;
+      }
+      finished = true;
+      box.removeEventListener("animationend", onAnimationEnd);
+      aDone();
+    };
+    box.addEventListener("animationend", onAnimationEnd);
+    box.setAttribute("zen-closing", "true");
+    this._window.setTimeout(finish, 400);
+    return true;
+  },
+
+  _zenFinishClose(aEvent) {
     if (this._closingCallback) {
       try {
         this._closingCallback.call(null, aEvent);
@@ -542,6 +576,14 @@ SubDialog.prototype = {
       })
     );
     this._overlay.style.visibility = "inherit";
+    await Promise.race([
+      new Promise(resolve =>
+        this._window.requestAnimationFrame(() =>
+          this._window.requestAnimationFrame(resolve)
+        )
+      ),
+      new Promise(resolve => this._window.setTimeout(resolve, 100)),
+    ]);
     this._overlay.style.opacity = ""; // XXX: focus hack continued from _onContentLoaded
 
     if (this._box.getAttribute("resizable") == "true") {
