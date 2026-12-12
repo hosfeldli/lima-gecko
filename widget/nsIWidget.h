@@ -1122,7 +1122,8 @@ class nsIWidget : public nsSupportsWeakReference {
 
   enum WindowAnimationType {
     eGenericWindowAnimation,
-    eDocumentWindowAnimation
+    eDocumentWindowAnimation,
+    eAlertWindowAnimation
   };
 
   /**
