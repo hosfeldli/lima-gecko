@@ -413,6 +413,9 @@ export class nsContextMenu {
     this.initTextFragmentItems();
     this.pdfjsContextMenu.initItems();
 
+    this.showItem("context-zenSplitLink", this.onLink && !this.onMailtoLink && !this.onTelLink);
+    this.showItem("context-zenOpenLinkInGlance", this.onLink && !this.onMailtoLink && !this.onTelLink); 
+
     this.showHideSeparators(aXulMenu);
     if (!aXulMenu.showHideSeparators) {
       // Set the showHideSeparators function on the menu itself so that
