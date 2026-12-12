@@ -176,7 +176,7 @@ _ContextualIdentityService.prototype = {
 
     const policyIdentities =
       Services.policies?.getActivePolicies()?.Containers?.Default;
-    const seed = policyIdentities?.map(
+    let seed = policyIdentities?.map(
       identity =>
         new lazy.DefaultIdentity({
           icon: this._icon(identity.icon),
@@ -184,6 +184,16 @@ _ContextualIdentityService.prototype = {
           label: new lazy.ContainerLabel.Name({ name: identity.name }),
         })
     );
+    if (
+      !bytes &&
+      !seed &&
+      !Services.prefs.getBoolPref(
+        "zen.containers.create-default-identities",
+        true
+      )
+    ) {
+      seed = [];
+    }
 
     try {
       this._store = lazy.ContainersStore.init(bytes, seed, callback);
