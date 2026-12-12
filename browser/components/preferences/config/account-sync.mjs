@@ -47,6 +47,8 @@ Preferences.addAll([
   { id: "services.sync.engine.creditcards", type: "bool" },
   { id: "services.sync.engine.addons", type: "bool" },
   { id: "services.sync.engine.prefs", type: "bool" },
+  { id: "services.sync.engine.spaces", type: "bool" },
+  { id: "zen.spaces-sync.normal-tabs", type: "bool" },
   // Dismissable Migration Notification
   { id: "services.sync.cwtsMigrationNotification.dismissed", type: "bool" },
 ]);
@@ -596,11 +598,24 @@ const SYNC_ENGINE_SETTINGS = [
     type: "payments",
   },
   { id: "syncAddons", pref: "services.sync.engine.addons", type: "addons" },
+  { id: "syncSpaces", pref: "services.sync.engine.spaces", type: "workspaces" },
   { id: "syncSettings", pref: "services.sync.engine.prefs", type: "settings" },
 ];
 
 SYNC_ENGINE_SETTINGS.forEach(({ id, pref }) => {
   Preferences.addSetting({ id, pref });
+});
+
+Preferences.addSetting({ id: "zenSyncWorkspacesGroup" });
+Preferences.addSetting({
+  id: "zenSyncWorkspaces",
+  pref: "services.sync.engine.spaces",
+});
+Preferences.addSetting({
+  id: "zenSyncNormalTabs",
+  pref: "zen.spaces-sync.normal-tabs",
+  deps: ["zenSyncWorkspaces"],
+  visible: deps => !!deps.zenSyncWorkspaces.value,
 });
 
 Preferences.addSetting({
@@ -1042,6 +1057,27 @@ SettingGroupManager.registerGroups({
           {
             id: "syncEnginesList",
             control: "sync-engines-list",
+          },
+          {
+            id: "zenSyncWorkspacesGroup",
+            control: "moz-box-item",
+            items: [
+              {
+                id: "zenSyncWorkspaces",
+                l10nId: "zen-settings-workspaces-sync",
+                control: "moz-toggle",
+                controlAttrs: {
+                  inputlayout: "inline-end",
+                },
+                items: [
+                  {
+                    id: "zenSyncNormalTabs",
+                    l10nId: "zen-settings-normal-tabs-sync",
+                    control: "moz-checkbox",
+                  },
+                ],
+              },
+            ],
           },
           {
             id: "syncChangeOptions",
