@@ -406,13 +406,13 @@ body {
 
   @media (-moz-platform: macos) and (not (-moz-mac-rtl)) {
     &:-moz-locale-dir(ltr) {
-      order: -1;
+      order: -2;
     }
   }
 
   @media (-moz-mac-rtl) {
     &:-moz-locale-dir(rtl) {
-      order: -1;
+      order: -2;
     }
   }
 
