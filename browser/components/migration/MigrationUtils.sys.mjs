@@ -17,6 +17,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
   MigrationWizardConstants:
     "chrome://browser/content/migration/migration-wizard-constants.mjs",
+  ZenMigrationUtils: "resource:///modules/zen/ZenMigrationUtils.sys.mjs",
 });
 
 ChromeUtils.defineLazyGetter(
@@ -74,8 +75,7 @@ const MIGRATOR_MODULES = Object.freeze({
   // The following migrators are all variants of the ChromeProfileMigrator
 
   ArcProfileMigrator: {
-    moduleURI:
-      "moz-src:///browser/components/migration/ChromeProfileMigrator.sys.mjs",
+    moduleURI: "resource:///modules/zen/ZenProfileMigrators.sys.mjs",
     platforms: ["macosx", "win"],
   },
   BraveProfileMigrator: {
@@ -136,6 +136,11 @@ const MIGRATOR_MODULES = Object.freeze({
   OperaGXProfileMigrator: {
     moduleURI:
       "moz-src:///browser/components/migration/ChromeProfileMigrator.sys.mjs",
+    platforms: ["macosx", "win"],
+  },
+
+  DiaProfileMigrator: {
+    moduleURI: "resource:///modules/zen/ZenProfileMigrators.sys.mjs",
     platforms: ["macosx", "win"],
   },
 
@@ -232,6 +237,7 @@ class MigrationUtils {
     SESSION: 0x0080,
     PAYMENT_METHODS: 0x0100,
     EXTENSIONS: 0x0200,
+    ZEN_SPACES: 0x0400,
   });
 
   /**
@@ -544,6 +550,8 @@ class MigrationUtils {
       "Google Chrome": "chrome", // Windows, Linux
       Chrome: "chrome", // OS X
       Chromium: "chromium", // Windows, OS X
+      Arc: "arc",
+      Dia: "dia",
       "Chromium Web Browser": "chromium", // Linux
       "360\u5b89\u5168\u6d4f\u89c8\u5668": "chromium-360se",
     };
@@ -925,6 +933,7 @@ class MigrationUtils {
             true /* aForceVisible */
           ).catch(console.error);
         }
+        return lazy.ZenMigrationUtils.onBookmarksImported(bookmarks);
       },
       ex => console.error(ex)
     );
