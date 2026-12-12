@@ -287,6 +287,10 @@ var gGestureSupport = {
         : aEvent.DIRECTION_LEFT;
     }
 
+    if (!gHistorySwipeAnimation._isSupported()) {
+      return;
+    }
+
     return canGoBack || canGoForward;
   },
 
@@ -901,7 +905,7 @@ var gHistorySwipeAnimation = {
    * @return true if there is a previous page in history, false otherwise.
    */
   canGoBack: function HSA_canGoBack() {
-    return gBrowser.webNavigation.canGoBack;
+    return gBrowser.webNavigation.canGoBack || gZenCommonActions.shouldCloseTabOnBack();
   },
 
   /**
