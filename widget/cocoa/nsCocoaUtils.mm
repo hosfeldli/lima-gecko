@@ -1631,7 +1631,8 @@ bool static ShouldConsiderStartingSwipeFromEvent(NSEvent* anEvent) {
   return [anEvent type] == NSEventTypeScrollWheel &&
          eventPhase == NSEventPhaseBegan &&
          [anEvent hasPreciseScrollingDeltas] &&
-         [NSEvent isSwipeTrackingFromScrollEventsEnabled];
+         ([NSEvent isSwipeTrackingFromScrollEventsEnabled] ||
+              Preferences::GetBool("zen.widget.macos.override-system-swipe-gestures"));
 }
 
 PanGestureInput nsCocoaUtils::CreatePanGestureEvent(
