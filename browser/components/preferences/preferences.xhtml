@@ -30,6 +30,8 @@
   <link rel="stylesheet" href="chrome://browser/content/preferences/widgets/setting-control.css" />
   <link rel="stylesheet" href="chrome://browser/content/ipprotection/vpn-site-rules-list.css" />
 
+#include zen-preferences-links.xhtml
+
   <link rel="localization" href="branding/brand.ftl"/>
   <link rel="localization" href="browser/browser.ftl"/>
     <!-- Used by fontbuilder.js -->
@@ -105,11 +107,21 @@
   <hbox flex="1">
 
     <html:moz-page-nav id="categories" data-l10n-id="category-nav-heading" allownoselection="true">
+      <html:moz-page-nav-button id="category-zen-settings"
+        view="zenSettingsWindow"
+        iconsrc="chrome://browser/skin/zen-icons/settings.svg"
+        data-l10n-id="zen-preferences-open-zen-settings">
+      </html:moz-page-nav-button>
       <html:moz-page-nav-button id="category-general"
         hidden="true"
         view="paneGeneral"
         iconsrc="chrome://browser/skin/preferences/category-general.svg"
         data-l10n-id="pane-general-title">
+      </html:moz-page-nav-button>
+      <html:moz-page-nav-button id="category-zen-marketplace"
+        view="paneZenMarketplace"
+        iconsrc="chrome://mozapps/skin/extensions/category-themes.svg"
+        data-l10n-id="pane-zen-marketplace-title">
       </html:moz-page-nav-button>
       <html:moz-page-nav-button id="category-sync"
         view="paneSync"
@@ -242,6 +254,7 @@
         <vbox id="mainPrefPane">
 #include searchResults.inc.xhtml
 #include main.inc.xhtml
+#include zenMarketplace.inc.xhtml
         </vbox>
       </vbox>
     </vbox>
