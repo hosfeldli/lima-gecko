@@ -363,6 +363,7 @@ class TabTracker extends TabTrackerBase {
   }
 
   getId(nativeTab) {
+    if (nativeTab.hasAttribute("zen-empty-tab")) return -1;
     let id = this._tabs.get(nativeTab);
     if (id) {
       return id;
@@ -396,6 +397,7 @@ class TabTracker extends TabTrackerBase {
     if (nativeTab.documentGlobal.closed) {
       throw new Error("Cannot attach ID to a tab in a closed window.");
     }
+    if (nativeTab.hasAttribute("zen-empty-tab")) return;
 
     this._tabs.set(nativeTab, id);
     this._tabIds.set(id, nativeTab);
@@ -660,7 +662,8 @@ class TabTracker extends TabTrackerBase {
    * @private
    */
   _handleWindowClose(window) {
-    for (let nativeTab of window.gBrowser.tabs) {
+    let tabs = window.gZenWorkspaces?.allStoredTabs ?? window.gBrowser.tabs;
+    for (let nativeTab of tabs) {
       if (!this.adoptedTabs.has(nativeTab)) {
         this.emitRemoved(nativeTab, true);
       }
@@ -1297,6 +1300,10 @@ class TabManager extends TabManagerBase {
   }
 
   canAccessTab(nativeTab) {
+    if (nativeTab.hasAttribute("zen-empty-tab")) {
+      return false
+    }
+
     // Check private browsing access at browser window level.
     if (!this.extension.canAccessWindow(nativeTab.documentGlobal)) {
       return false;
