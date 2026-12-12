@@ -114,6 +114,14 @@ export const SessionWriter = new (class {
 
   #upgradeBackupNeeded = false;
 
+  // Estimated JSON string length from the previous write, used to pre-size
+  // the serialization buffer and avoid incremental reallocations.
+  #lastJsonLength = 0;
+
+  get _jsonLengthHint() {
+    return this.#lastJsonLength;
+  }
+
   /**
    * Initialize (or reinitialize) the writer.
    *
@@ -252,6 +260,12 @@ export const SessionWriter = new (class {
 
       let startWriteMs = Date.now();
       let fileStat;
+      // Add 5% headroom to the hint so small growth between saves doesn't
+      // cause reallocs. The compressed-size-based estimate already has
+      // sufficient margin from the 4x multiplier.
+      let jsonLengthHint = Math.ceil(this.#lastJsonLength * 1.05);
+
+      let uncompressedBytes;
 
       if (options.isFinalWrite) {
         // We are shutting down. At this stage, we know that
@@ -260,10 +274,11 @@ export const SessionWriter = new (class {
         // $Paths.cleanBackup a long time ago. We can therefore write
         // with the guarantees that we erase no important data.
         step = "write_clean";
-        await IOUtils.writeJSON(this.#paths.clean, state, {
+        uncompressedBytes = await IOUtils.writeJSON(this.#paths.clean, state, {
           tmpPath: this.#paths.clean + ".tmp",
           compress: true,
           encrypt,
+          lengthHint: jsonLengthHint,
         });
         sessionWritten = true;
         step = "stat";
@@ -276,12 +291,17 @@ export const SessionWriter = new (class {
         // $Path.recoveryBackup without erasing a good file with a bad
         // file.
         step = "write_recovery";
-        await IOUtils.writeJSON(this.#paths.recovery, state, {
-          tmpPath: this.#paths.recovery + ".tmp",
-          backupFile: this.#paths.recoveryBackup,
-          compress: true,
-          encrypt,
-        });
+        uncompressedBytes = await IOUtils.writeJSON(
+          this.#paths.recovery,
+          state,
+          {
+            tmpPath: this.#paths.recovery + ".tmp",
+            backupFile: this.#paths.recoveryBackup,
+            compress: true,
+            encrypt,
+            lengthHint: jsonLengthHint,
+          }
+        );
         sessionWritten = true;
         step = "stat";
         fileStat = await IOUtils.stat(this.#paths.recovery);
@@ -290,11 +310,16 @@ export const SessionWriter = new (class {
         // it doesn't exist or it has been corrupted. Regardless,
         // don't backup $Path.recovery.
         step = "write_recovery";
-        await IOUtils.writeJSON(this.#paths.recovery, state, {
-          tmpPath: this.#paths.recovery + ".tmp",
-          compress: true,
-          encrypt,
-        });
+        uncompressedBytes = await IOUtils.writeJSON(
+          this.#paths.recovery,
+          state,
+          {
+            tmpPath: this.#paths.recovery + ".tmp",
+            compress: true,
+            encrypt,
+            lengthHint: jsonLengthHint,
+          }
+        );
         sessionWritten = true;
         step = "stat";
         fileStat = await IOUtils.stat(this.#paths.recovery);
@@ -302,6 +327,9 @@ export const SessionWriter = new (class {
 
       telemetry.writeFileMs = Date.now() - startWriteMs;
       telemetry.fileSizeBytes = fileStat.size;
+      // Use the actual pre-compression size from this write as the hint
+      // for the next write's buffer allocation.
+      this.#lastJsonLength = uncompressedBytes.jsonLength;
       lazy.sessionStoreLogger.debug(
         `SessionWriter.write wrote ${telemetry.fileSizeBytes} bytes in ${telemetry.writeFileMs}ms`
       );
@@ -453,6 +481,7 @@ export const SessionWriter = new (class {
     }
 
     this.#state = STATE_EMPTY;
+    this.#lastJsonLength = 0;
     if (exn) {
       throw exn;
     }
