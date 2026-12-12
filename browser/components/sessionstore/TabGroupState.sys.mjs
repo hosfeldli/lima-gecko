@@ -93,6 +93,9 @@ class _TabGroupState {
    */
   collect(tabGroup) {
     return {
+      pinned: tabGroup.pinned,
+      essential: tabGroup.essential,
+      splitView: tabGroup.hasAttribute("split-view-group"),
       id: tabGroup.id,
       name: tabGroup.label,
       color: tabGroup.color,
