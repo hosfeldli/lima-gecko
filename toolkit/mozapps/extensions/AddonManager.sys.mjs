@@ -1279,12 +1279,12 @@ var AddonManagerInternal = {
         ITEM_VERSION: aAddon.version,
         ITEM_STATUS: addonStatus,
         APP_ID: Services.appinfo.ID,
-        APP_VERSION: aAppVersion ? aAppVersion : Services.appinfo.version,
+        APP_VERSION: AppConstants.ZEN_FIREFOX_VERSION,
         REQ_VERSION: UPDATE_REQUEST_VERSION,
         APP_OS: Services.appinfo.OS,
         APP_ABI: Services.appinfo.XPCOMABI,
         APP_LOCALE: getLocale(),
-        CURRENT_APP_VERSION: Services.appinfo.version,
+        CURRENT_APP_VERSION: AppConstants.ZEN_FIREFOX_VERSION,
       })
     );
 
