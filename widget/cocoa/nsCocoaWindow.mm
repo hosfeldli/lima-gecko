@@ -75,6 +75,7 @@
 #include "gfxPlatform.h"
 #include "qcms.h"
 
+#import <objc/runtime.h>
 #include <algorithm>
 #include "mozilla/AutoRestore.h"
 #include "mozilla/BasicEvents.h"
@@ -7257,6 +7258,27 @@ static nsSizeMode GetWindowSizeMode(NSWindow* aWindow, bool aFullScreen) {
   return nsSizeMode_Normal;
 }
 
+// The tiling state lives in a private NSWindow ivar "_tilingStateController"
+// (an _NSWMWindowTilingStateController). That controller's -tilingState returns
+// a non-nil _WMWindowTilingState only while the window is tiled by the system
+// window manager. None of this is public API, so it is all guarded and degrades
+// to false if the internals ever change.
+static bool WindowIsTiled(NSWindow* aWindow) {
+  if (!aWindow) {
+    return false;
+  }
+  static Ivar sControllerIvar =
+      class_getInstanceVariable([NSWindow class], "_tilingStateController");
+  if (!sControllerIvar) {
+    return false;
+  }
+  id controller = object_getIvar(aWindow, sControllerIvar);
+  if (![controller respondsToSelector:@selector(tilingState)]) {
+    return false;
+  }
+  return [controller performSelector:@selector(tilingState)] != nil;
+}
+
 void nsCocoaWindow::ReportMoveEvent() {
   NS_OBJC_BEGIN_TRY_IGNORE_BLOCK;
 
@@ -7270,6 +7292,7 @@ void nsCocoaWindow::ReportMoveEvent() {
   mInReportMoveEvent = true;
 
   UpdateBounds();
+  SetIsTiled(WindowIsTiled(mWindow));
 
   // The zoomed state can change when we're moving, in which case we need to
   // update our internal mSizeMode. This can happen either if we're maximized
@@ -7381,6 +7404,7 @@ void nsCocoaWindow::ReportSizeEvent() {
   NS_OBJC_BEGIN_TRY_IGNORE_BLOCK;
 
   UpdateBounds();
+  SetIsTiled(WindowIsTiled(mWindow));
   LayoutDeviceIntRect innerBounds = GetClientBounds();
   if (mWidgetListener) {
     mWidgetListener->WindowResized(this, innerBounds.Size());
