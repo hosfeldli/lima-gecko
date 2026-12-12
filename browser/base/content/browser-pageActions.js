@@ -449,7 +449,7 @@ var BrowserPageActions = {
       document.getElementById(
         action && this.urlbarButtonNodeIDForActionID(action.id)
       ),
-      document.getElementById(this.mainButtonNode.id),
+      document.getElementById("zen-site-data-icon-button"),
       document.getElementById("identity-icon"),
     ];
     for (let node of potentialAnchorNodes) {
