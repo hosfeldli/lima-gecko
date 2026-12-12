@@ -114,6 +114,10 @@ function getEngineModules() {
     whenTrue: "ExtensionStorageEngineKinto",
     whenFalse: "ExtensionStorageEngineBridge",
   };
+  result.Spaces = {
+    module: "resource:///modules/zen/ZenSpacesSync.sys.mjs",
+    symbol: "ZenSpacesSyncEngine",
+  };
   return result;
 }
 
