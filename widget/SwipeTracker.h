@@ -8,6 +8,7 @@
 #include "EventForwards.h"
 #include "InputData.h"
 #include "Units.h"
+#include "mozilla/Maybe.h"
 #include "mozilla/RefPtr.h"
 #include "mozilla/TimeStamp.h"
 #include "mozilla/layers/AxisPhysicsMSDModel.h"
@@ -80,6 +81,10 @@ class SwipeTracker final : public nsARefreshObserver {
     return mAllowedDirections & mSwipeDirection;
   }
   double SwipeSuccessTargetValue() const;
+  double SuccessThreshold() const;
+  double SuccessVelocityContribution() const;
+  bool HasConsumerThreshold() const;
+  void ReadConsumerSwipeConfig(const WidgetSimpleGestureEvent& aEvent);
   double ClampToAllowedRange(double aGestureAmount) const;
   bool ComputeSwipeSuccess() const;
   void StartAnimating(double aStartValue, double aTargetValue);
@@ -97,6 +102,8 @@ class SwipeTracker final : public nsARefreshObserver {
   const uint32_t mAllowedDirections;
   const uint32_t mSwipeDirection;
   const SwipeInputSource mInputSource;
+  Maybe<double> mConsumerThreshold;
+  Maybe<double> mConsumerVelocityContribution;
   double mGestureAmount = 0.0;
   double mCurrentVelocity = 0.0;
   bool mDeltaTypeIsPage = false;
