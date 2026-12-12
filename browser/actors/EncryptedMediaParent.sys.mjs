@@ -177,6 +177,7 @@ export class EncryptedMediaParent extends JSWindowActorParent {
         "drmContentPlaying",
         aBrowser
       )
+      || true // zen: We have some issues with this currently, so never show it
     ) {
       return;
     }
