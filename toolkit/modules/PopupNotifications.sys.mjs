@@ -1599,6 +1599,15 @@ PopupNotifications.prototype = {
   ) {
     for (let anchorElement of anchorElements) {
       anchorElement.setAttribute(ICON_ATTRIBUTE_SHOWING, "true");
+      let toolbox = anchorElement.closest("#navigator-toolbox");
+      if (toolbox) {
+        // Disable transitions for now, see gh-11667
+        toolbox.style.transition = "none";
+        toolbox.setAttribute("zen-compact-mode-active", "true");
+        anchorElement.documentGlobal.setTimeout(() => {
+          toolbox.style.transition = "";
+        }, 0);
+      }
     }
   },
 
