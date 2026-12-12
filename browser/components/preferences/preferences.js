@@ -125,6 +125,7 @@ ChromeUtils.defineLazyGetter(this, "gSubDialog", function () {
       styleSheets: [
         "chrome://browser/skin/preferences/dialog.css",
         "chrome://browser/skin/preferences/preferences.css",
+        "chrome://browser/skin/preferences/zen-preferences.css",
       ],
       resizeCallback: async ({ title, frame }) => {
         // Search within main document and highlight matched keyword.
@@ -493,6 +494,8 @@ const CONFIG_PANES = Object.freeze({
   tabsBrowsing: {
     l10nId: "tabs-browsing-section",
     groupIds: [
+      "defaultBrowserHome",
+      "startupHome",
       "browserLayout",
       "tabs",
       "pageNavigation",
@@ -545,7 +548,7 @@ function register_module(categoryName, categoryObject) {
       }
       this._initted = true;
       let template = document.getElementById("template-" + categoryName);
-      if (template && !srdSectionPrefs.all) {
+      if (template && (!srdSectionPrefs.all || categoryName.startsWith("paneZen"))) {
         // Replace the template element with the nodes inside of it.
         template.replaceWith(template.content);
 
@@ -586,6 +589,7 @@ function init_all() {
     document.getElementById("category-general").hidden = false;
     document.getElementById("nav-separator").hidden = true;
   }
+  register_module("paneZenMarketplace", gZenMarketplaceManager);
 
   // Restore the cached Firefox Labs nav button visibility so it shows
   // immediately when recipes are expected to be available, before
