@@ -65,7 +65,7 @@ export class TabStateFlusher {
    */
   static flushWindow(window) {
     let promises = [];
-    for (let browser of window.gBrowser.browsers) {
+    for (let browser of window.gZenWorkspaces.allUsedBrowsers) {
       if (window.gBrowser.getTabForBrowser(browser).linkedPanel) {
         promises.push(TabStateFlusher.flush(browser));
       }
