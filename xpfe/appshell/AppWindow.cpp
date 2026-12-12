@@ -1461,6 +1461,8 @@ void AppWindow::SyncOneShotAttributesToWidget() {
   windowElement->GetAttribute(u"macanimationtype"_ns, attr);
   if (attr.EqualsLiteral("document")) {
     mWindow->SetWindowAnimationType(nsIWidget::eDocumentWindowAnimation);
+  } else if (attr.EqualsLiteral("alert")) {
+    mWindow->SetWindowAnimationType(nsIWidget::eAlertWindowAnimation);
   }
 }
 
@@ -1722,7 +1724,7 @@ nsresult AppWindow::MaybeSaveEarlyWindowPersistentValues(
     }
   }
 
-  settings.verticalTabs = Preferences::GetBool("sidebar.verticalTabs", false);
+  settings.verticalTabs = Preferences::GetBool("zen.tabs.vertical", false);
 
   (void)PersistPreXULSkeletonUIValues(settings);
 #endif
