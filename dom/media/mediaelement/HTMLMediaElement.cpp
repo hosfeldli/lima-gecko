@@ -505,6 +505,7 @@ class HTMLMediaElement::MediaControlKeyListener final
     // started, since they never reach the playing state.
     if (mState == MediaPlaybackState::ePlayed ||
         (IsStarted() && mControlType == ControlType::eUncontrollable)) {
+      NotifyMediaPositionState();
       NotifyAudibleStateChanged(newState);
     }
   }
@@ -7932,6 +7933,9 @@ void HTMLMediaElement::FireTimeUpdate(TimeupdateType aType) {
     QueueTask(std::move(runner));
     mQueueTimeUpdateRunnerTime = TimeStamp::Now();
     mLastCurrentTime = CurrentTime();
+    if (aType == TimeupdateType::eMandatory) {
+      mMediaControlKeyListener->NotifyMediaPositionState();
+    }
   }
   if (mFragmentEnd >= 0.0 && CurrentTime() >= mFragmentEnd) {
     Pause();
