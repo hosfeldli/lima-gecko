@@ -276,10 +276,10 @@ var gZenMarketplaceManager = {
 
       fp.init(
         window.browsingContext,
-        "Export Zen Mods",
+        "Export Lima Mods",
         nsIFilePicker.modeSave
       );
-      fp.defaultString = "zen-mods-export";
+      fp.defaultString = "lima-mods-export";
       fp.defaultExtension = "json";
       fp.appendFilter("JSON Files", "*.json");
       fp.appendFilters(nsIFilePicker.filterAll);

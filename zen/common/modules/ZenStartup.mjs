@@ -2,10 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-import checkForZenUpdates, {
-  createWindowUpdateAnimation,
-  playWindowSweepAnimation,
-} from "chrome://browser/content/ZenUpdates.mjs";
+import { playWindowSweepAnimation } from "chrome://browser/content/ZenUpdates.mjs";
 
 /**
  * Drives the parts of Zen's per-window startup that have to happen in a fixed
@@ -186,42 +183,7 @@ class ZenStartup {
   }
 
   #checkForWelcomePage() {
-    const kWelcomeScreenSeenPref = "zen.welcome-screen.seen";
-    const kWelcomeScreenAlwaysShowPref = "zen.welcome-screen.always-show";
-    if (Services.env.get("MOZ_HEADLESS")) {
-      Services.prefs.setBoolPref(kWelcomeScreenSeenPref, true);
-      return;
-    }
-    // The welcome wizard resizes and locks the window, which breaks the fullscreen
-    // kiosk window. Firefox's ASRouter stays off in kiosk mode too (gh-15976).
-    if (BrowserHandler.kiosk) {
-      return;
-    }
-    if (
-      !Services.prefs.getBoolPref(kWelcomeScreenSeenPref, false) ||
-      Services.prefs.getBoolPref(kWelcomeScreenAlwaysShowPref, false)
-    ) {
-      Services.prefs.setBoolPref(kWelcomeScreenSeenPref, true);
-      Services.prefs.setStringPref(
-        "zen.updates.last-build-id",
-        Services.appinfo.appBuildID
-      );
-      Services.prefs.setStringPref(
-        "zen.updates.last-version",
-        Services.appinfo.version
-      );
-      Services.scriptloader.loadSubScript(
-        "chrome://browser/content/zen-components/ZenWelcome.mjs",
-        window
-      );
-    } else {
-      this.#createUpdateAnimation();
-    }
-  }
-
-  async #createUpdateAnimation() {
-    checkForZenUpdates();
-    return await createWindowUpdateAnimation();
+    // Lima manages onboarding and updates.
   }
 
   /**

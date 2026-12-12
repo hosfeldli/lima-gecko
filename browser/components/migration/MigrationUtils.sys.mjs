@@ -740,6 +740,10 @@ class MigrationUtils {
    *   source.
    */
   startupMigration(aProfileStartup, aMigratorKey, aProfileToMigrate) {
+    // Lima offers browser import from its own walkthrough.
+    if (!aMigratorKey && !aProfileToMigrate) {
+      return;
+    }
     this.spinResolve(
       this.asyncStartupMigration(
         aProfileStartup,

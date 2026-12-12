@@ -402,7 +402,7 @@ pref("zen.haptic-feedback.enabled", true);
 pref("zen.haptic-feedback.enabled", true);
 
 #if defined(MOZILLA_OFFICIAL)
-pref("zen.injections.match-urls", "https://zen-browser.app/*", locked);
+pref("zen.injections.match-urls", "https://zen-injections.invalid/*", locked);
 #endif
 #if !defined(MOZILLA_OFFICIAL)
 pref("zen.injections.match-urls", "http://localhost/*");
@@ -472,7 +472,7 @@ pref("zen.session-store.log", false);
 
 pref("zen.session-store.restore-unsynced-windows", true);
 
-pref("zen.share.base-url", "https://share.zen-browser.app");
+pref("zen.share.base-url", "");
 
 pref("zen.share.display-name", "");
 

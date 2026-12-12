@@ -34,7 +34,7 @@ project_flag(
 
 project_flag(
     "MOZ_APP_PROFILE",
-    default="zen",
+    default="Lima Browser",
     nargs=1,
     help='Used for application.ini\'s "Profile" field, which controls profile location',
 )
@@ -127,7 +127,7 @@ set_config("ZEN_FIREFOX_VERSION", depends_if("ZEN_FIREFOX_VERSION")(lambda v: v[
 option(
     "--with-distribution-id",
     nargs=1,
-    default="app.zen-browser",
+    default="dev.lima",
     help="Set distribution-specific id",
 )
 set_config("MOZ_DISTRIBUTION_ID", depends("--with-distribution-id")(lambda v: v[0]))
@@ -4276,7 +4276,7 @@ with only_when(compile_environment):
             return "Mozilla"
         elif target.os == "Android":
             return ".mozilla"
-        return "zen"
+        return "lima"
 
     option(
         "--with-user-appdir",
