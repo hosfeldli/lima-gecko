@@ -12,6 +12,7 @@
 /* ::::: tree ::::: */
 
 tree {
+  --color-accent-primary: var(--zen-primary-color, inherit);
   margin: 0 4px;
   background-color: Field;
   color: FieldText;
