@@ -386,7 +386,6 @@ export class UrlbarChildController {
     const isMac = UrlbarContentUtils.getPlatform() == "macosx";
     // Handle readline/emacs-style navigation bindings on Mac.
     if (
-      isMac &&
       this.view.isOpen &&
       event.ctrlKey &&
       (event.key == "n" || event.key == "p")
@@ -587,6 +586,8 @@ export class UrlbarChildController {
             });
           }
           event.preventDefault();
+        } else if (!this.input.value && !(event.ctrlKey || event.altKey || event.shiftKey)) {
+          this.#input.browserWindow.gZenUIManager.enableCommandsMode(event);
         }
         break;
       }
@@ -824,6 +825,10 @@ export class UrlbarChildController {
       }
       reuseEmpty = true;
     }
+    if (this.#input.hasAttribute?.("zen-newtab")) {
+      where = "tab";
+      reuseEmpty = true;
+    }
     // The browser window exists only in chrome; a content-process input has no
     // tab to reuse, so `gBrowser` is absent and the reuse is skipped.
     if (
@@ -832,6 +837,14 @@ export class UrlbarChildController {
       this.#input.browserWindow?.gBrowser?.selectedTab.isEmpty
     ) {
       where = "current";
+    }
+    if (
+      this.#input.browserWindow?.gBrowser?.selectedTab.hasAttribute(
+        "zen-empty-tab"
+      )
+    ) {
+      // Always open in a new tab if the current tab is our empty tab.
+      return "tab";
     }
     return where;
   }
