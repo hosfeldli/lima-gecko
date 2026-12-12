@@ -27,6 +27,10 @@
         rel="localization"
         href="browser/preferences/preferences.ftl"
       />
+      <html:link
+        rel="localization"
+        href="browser/preferences/zen-preferences.ftl"
+      />
       <html:link rel="localization" href="toolkit/global/mozSupportLink.ftl" />
     </linkset>
     <script src="chrome://global/content/preferencesBindings.js" />
@@ -86,6 +90,12 @@
           id="syncEnginePrefs"
           data-l10n-id="sync-engine-settings2"
           preference="services.sync.engine.prefs"
+        />
+      </html:div>
+      <html:div class="sync-engine-workspaces">
+        <checkbox
+                data-l10n-id="sync-engine-workspaces"
+                preference="services.sync.engine.spaces"
         />
       </html:div>
     </html:div>
