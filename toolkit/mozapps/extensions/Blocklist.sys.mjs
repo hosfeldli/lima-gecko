@@ -411,7 +411,7 @@ class TargetAppFilter {
     if (!Array.isArray(versionRange)) {
       const { maxVersion = "*" } = versionRange;
       const matchesRange =
-        Services.vc.compare(lazy.gApp.version, maxVersion) <= 0;
+        Services.vc.compare(AppConstants.ZEN_FIREFOX_VERSION, maxVersion) <= 0;
       return matchesRange ? entry : null;
     }
 
@@ -433,7 +433,7 @@ class TargetAppFilter {
         const { maxVersion = "*" } = ta;
         if (
           guid == lazy.gAppID &&
-          Services.vc.compare(lazy.gApp.version, maxVersion) <= 0
+          Services.vc.compare(AppConstants.ZEN_FIREFOX_VERSION, maxVersion) <= 0
         ) {
           return entry;
         }
