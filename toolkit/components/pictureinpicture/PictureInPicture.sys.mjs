@@ -161,6 +161,10 @@ export class PictureInPictureToggleParent extends JSWindowActorParent {
           break;
         }
 
+        if (browser.audioMuted) {
+          break;
+        }
+
         // Suppress auto-toggle if the user deliberately closed this PiP window
         if (
           PictureInPicture.weakAutoPipBrowserClosedDeliberately.has(browser)
@@ -636,7 +640,7 @@ export var PictureInPicture = {
     // focus the tab's window
     tab.documentGlobal.focus();
 
-    gBrowser.selectedTab = tab;
+    browser?.documentGlobal?.gZenWorkspaces.switchIfNeeded(browser);
     await this.closeSinglePipWindow({ reason: "Unpip", actorRef: pipActor });
   },
 
