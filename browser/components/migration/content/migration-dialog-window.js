@@ -73,7 +73,10 @@ const MigrationDialog = {
           args.options.profileId
         );
       } else {
-        this._wiz.requestState();
+        this._wiz.requestState({
+          migratorKey: args.options?.migratorKey,
+          profileId: args.options?.profileId,
+        });
       }
     });
   },
