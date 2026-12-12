@@ -9,6 +9,7 @@
 #import <objc/message.h>
 
 #include "mozilla/StaticPrefs_widget.h"
+#include "mozilla/StaticPrefs_zen.h"
 #include "nsCocoaWindow.h"
 
 using namespace mozilla;
@@ -27,6 +28,9 @@ static NSVisualEffectState VisualEffectStateForVibrancyType(
     case VibrancyType::Titlebar:
     case VibrancyType::Sidebar:
       break;
+  }
+  if (!StaticPrefs::zen_view_grey_out_inactive_windows()) {
+    return NSVisualEffectStateActive;
   }
   return NSVisualEffectStateFollowsWindowActiveState;
 }
