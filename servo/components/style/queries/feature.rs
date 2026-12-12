@@ -7,6 +7,7 @@
 use crate::Atom;
 use crate::derives::*;
 use crate::parser::ParserContext;
+use crate::values::AtomString;
 use crate::values::computed::{self, CSSPixelLength, Ratio, Resolution};
 use cssparser::Parser;
 use selectors::kleene_value::KleeneValue;
@@ -45,6 +46,7 @@ pub enum Evaluator {
     OptionalNumberRatio(QueryFeatureGetter<Option<Ratio>>),
     /// A resolution.
     Resolution(QueryFeatureGetter<Resolution>),
+    String(fn(&computed::Context, Option<&AtomString>) -> KleeneValue),
     /// A keyword value.
     Enumerated {
         /// The parser to get a discriminant given a string.
