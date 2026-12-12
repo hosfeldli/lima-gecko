@@ -53,6 +53,7 @@
 #include "nsFrameSelection.h"
 #include "nsFrameTraversal.h"
 #include "nsGkAtoms.h"
+#include "nsGlobalWindowOuter.h"
 #include "nsHTMLDocument.h"
 #include "nsIAppWindow.h"
 #include "nsIBaseWindow.h"
@@ -677,6 +678,20 @@ nsFocusManager::MoveCaretToFocus(mozIDOMWindowProxy* aWindow) {
   return NS_OK;
 }
 
+static nsPIDOMWindowOuter* ZenKeptActiveOpener(nsPIDOMWindowOuter* aWindow) {
+  mozilla::dom::Document* doc = aWindow ? aWindow->GetExtantDoc() : nullptr;
+  mozilla::dom::Element* root = doc ? doc->GetRootElement() : nullptr;
+  if (!root || !root->HasAttribute(u"zen-keep-opener-active"_ns)) {
+    return nullptr;
+  }
+  return nsGlobalWindowOuter::Cast(aWindow)->GetSameProcessOpener();
+}
+
+static bool ZenIsActiveBrowserWindow(nsPIDOMWindowOuter* aWindow) {
+  BrowsingContext* bc = aWindow->GetBrowsingContext();
+  return bc && bc->GetIsActiveBrowserWindow();
+}
+
 void nsFocusManager::WindowRaised(mozIDOMWindowProxy* aWindow,
                                   uint64_t aActionId) {
   if (!aWindow) {
@@ -718,7 +733,9 @@ void nsFocusManager::WindowRaised(mozIDOMWindowProxy* aWindow,
 
     // lower the existing window, if any. This shouldn't happen usually.
     if (nsCOMPtr<nsPIDOMWindowOuter> activeWindow = mActiveWindow) {
+      mZenWindowBeingRaised = window;
       WindowLowered(activeWindow, aActionId);
+      mZenWindowBeingRaised = nullptr;
     }
   } else if (bc->IsTop()) {
     BrowsingContext* active = GetActiveBrowsingContext();
@@ -772,6 +789,10 @@ void nsFocusManager::WindowRaised(mozIDOMWindowProxy* aWindow,
     // ATOK, so we need to do it here.
     BrowserParent::UnsetTopLevelWebFocusAll();
     ActivateOrDeactivate(window, true);
+    if (nsCOMPtr<nsPIDOMWindowOuter> opener = ZenKeptActiveOpener(window);
+        opener && !ZenIsActiveBrowserWindow(opener)) {
+      ActivateOrDeactivate(opener, true);
+    }
   }
 
   // Retrieve the last focused element within the window that was raised.
@@ -854,7 +875,14 @@ void nsFocusManager::WindowLowered(mozIDOMWindowProxy* aWindow,
   }
 
   if (XRE_IsParentProcess()) {
-    ActivateOrDeactivate(window, false);
+    if (ZenKeptActiveOpener(mZenWindowBeingRaised) != window) {
+      ActivateOrDeactivate(window, false);
+    }
+    if (nsCOMPtr<nsPIDOMWindowOuter> opener = ZenKeptActiveOpener(window);
+        opener && opener != mZenWindowBeingRaised &&
+        ZenIsActiveBrowserWindow(opener)) {
+      ActivateOrDeactivate(opener, false);
+    }
   }
 
   // keep track of the window being lowered, so that attempts to raise the
