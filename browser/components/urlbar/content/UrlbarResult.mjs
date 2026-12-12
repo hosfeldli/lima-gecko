@@ -266,6 +266,10 @@ export class UrlbarResult {
     return this.#heuristic;
   }
 
+  set heuristic(value) {
+    this.#heuristic = value;
+  }
+
   /**
    * Whether the view hides the group label above the result's row.
    *
