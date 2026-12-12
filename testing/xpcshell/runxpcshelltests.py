@@ -2360,6 +2360,9 @@ class XPCShellTests:
         appDirKey = None
         if "appname" in self.mozInfo:
             appDirKey = self.mozInfo["appname"] + "-appdir"
+            if appDirKey == "zen-appdir":
+                # Inherited manifests use firefox-appdir.
+                appDirKey = "firefox-appdir"
 
         # We have to do this before we run tests that depend on having the node
         # http/2 server.
