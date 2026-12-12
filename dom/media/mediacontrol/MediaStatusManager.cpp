@@ -424,7 +424,8 @@ void MediaStatusManager::UpdateGuessedPositionState(
     return;
   }
 
-  mPositionStateChangedEvent.Notify(GetCurrentPositionState());
+  // Workaround to position state getting stuck after seek
+  mPositionStateChangedEvent.Notify(aGuessedState);
 }
 
 void MediaStatusManager::NotifySupportedKeysChangedIfNeeded(
