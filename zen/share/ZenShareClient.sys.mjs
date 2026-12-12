@@ -45,7 +45,7 @@ const READ_TIMEOUT_MS = 30000;
 
 // Public share page paths: /{slug}/{XXXX-XXXX-XXXX-XXXX id}.
 const SHARE_PATH_RE =
-  /^\/(space|folder|split-view|split|boost)\/([0-9A-Za-z]{4}-[0-9A-Za-z]{4}-[0-9A-Za-z]{4}-[0-9A-Za-z]{4})\/?$/;
+  /^\/(space|folder|split-view|split)\/([0-9A-Za-z]{4}-[0-9A-Za-z]{4}-[0-9A-Za-z]{4}-[0-9A-Za-z]{4})\/?$/;
 
 export class ZenShareError extends Error {
   /**

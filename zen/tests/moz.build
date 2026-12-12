@@ -4,7 +4,6 @@
 
 BROWSER_CHROME_MANIFESTS += [
     "about/browser.toml",
-    "boosts/browser.toml",
     "compact_mode/browser.toml",
     "container_essentials/browser.toml",
     "device_sync/browser.toml",

@@ -22,8 +22,6 @@ ChromeUtils.defineESModuleGetters(
       "moz-src:///zen/library/sections/ZenLibraryHistorySection.mjs",
     ZenLibraryDownloadsSection:
       "moz-src:///zen/library/sections/ZenLibraryDownloadsSection.mjs",
-    ZenLibraryBoostsSection:
-      "moz-src:///zen/library/sections/ZenLibraryBoostsSection.mjs",
     ZenLibraryMediaSection:
       "moz-src:///zen/library/sections/ZenLibraryMediaSection.mjs",
     ZenLibrarySpacesSection:
@@ -104,7 +102,6 @@ export class ZenLibrary extends MozLitElement {
         : {}),
       media: lazy.ZenLibraryMediaSection,
       downloads: lazy.ZenLibraryDownloadsSection,
-      boosts: lazy.ZenLibraryBoostsSection,
       ...(!window.gZenWorkspaces.privateWindowOrDisabled
         ? {
             spaces: lazy.ZenLibrarySpacesSection,

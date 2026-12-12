@@ -45,7 +45,6 @@ const REPEATS = {
   urlbar: 50,
   splitView: 20,
   folder: 30,
-  boost: 10,
 };
 
 const WAIT_TIMEOUT_MS = 5000;
@@ -59,16 +58,6 @@ const TOUR_BUDGET_MS = 720000;
 const TAB_COUNT = 100;
 const FOLDER_TAB_COUNT = 25;
 const SPACE_TAB_COUNT = 25;
-
-function accent(r, g, b, contrast) {
-  return (((contrast >>> 0) << 24) | (b << 16) | (g << 8) | r) >>> 0;
-}
-
-const BOOST_ACCENTS = [
-  accent(80, 120, 200, 200),
-  accent(200, 90, 60, 180),
-  accent(60, 180, 120, 220),
-];
 
 /**
  * Exercises Zen's own UI while the instrumented browser collects PGO data.
@@ -231,13 +220,6 @@ class TrainingTour {
           this.#folder.collapsed = false;
           await this.#settle(4);
         },
-      },
-      {
-        name: "boost",
-        count: REPEATS.boost,
-        before: () => this.#selectFirstTab(),
-        after: () => this.#clearBoost(),
-        step: i => this.#boost(i),
       },
     ];
   }
@@ -488,41 +470,6 @@ class TrainingTour {
       }
     }
     await this.#settle(2);
-  }
-
-  #topBrowsingContext() {
-    return this.#window.gBrowser.selectedBrowser?.browsingContext?.top ?? null;
-  }
-
-  async #selectFirstTab() {
-    const tab = this.#tabs.find(t => t.isConnected);
-    if (tab) {
-      this.#window.gBrowser.selectedTab = tab;
-      await this.#settle(4);
-    }
-  }
-
-  async #boost(i) {
-    const bc = this.#topBrowsingContext();
-    if (!bc) {
-      return;
-    }
-    bc.zenBoostsData = BOOST_ACCENTS[i % BOOST_ACCENTS.length];
-    bc.zenBoostsComplementaryRotation = (i * 37) % 360;
-    bc.isZenBoostsInverted = i % 2 === 1;
-    await this.#settle(6);
-    this.#clearBoost();
-    await this.#settle(6);
-  }
-
-  #clearBoost() {
-    const bc = this.#topBrowsingContext();
-    if (!bc) {
-      return;
-    }
-    bc.zenBoostsData = 0;
-    bc.zenBoostsComplementaryRotation = 0;
-    bc.isZenBoostsInverted = false;
   }
 
   async #cleanup() {

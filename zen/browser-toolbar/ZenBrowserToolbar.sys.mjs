@@ -6,10 +6,6 @@ import { ZenUIComponent } from "resource:///modules/zen/ui/ZenUIComponent.sys.mj
 
 const lazy = {};
 
-ChromeUtils.defineLazyGetter(lazy, "boosts", () =>
-  Cc["@mozilla.org/zen/boosts-backend;1"].getService(Ci.nsIZenBoostsBackend)
-);
-
 ChromeUtils.defineESModuleGetters(lazy, {
   BrowserUIUtils: "resource:///modules/BrowserUIUtils.sys.mjs",
   FeatureCallout: "resource:///modules/asrouter/FeatureCallout.sys.mjs",
@@ -108,7 +104,6 @@ export class ZenBrowserToolbar extends ZenUIComponent {
     menu.addEventListener("popupshowing", this);
     menu.addEventListener("command", this);
     Services.prefs.addObserver(POLICY_DISABLED_PREF, this);
-    Services.obs.addObserver(this, "zen-boosts-update");
     Services.obs.addObserver(this, "perm-changed");
     for (const tab of this.window.gBrowser.tabs) {
       const browser = tab.linkedBrowser;
@@ -127,7 +122,6 @@ export class ZenBrowserToolbar extends ZenUIComponent {
     Services.prefs.removeObserver(TINT_PREF, this);
     Services.prefs.removeObserver("zen.browser-toolbar.full-url", this);
     Services.prefs.removeObserver(POLICY_DISABLED_PREF, this);
-    Services.obs.removeObserver(this, "zen-boosts-update");
     Services.obs.removeObserver(this, "perm-changed");
   }
 
@@ -214,19 +208,9 @@ export class ZenBrowserToolbar extends ZenUIComponent {
       toolbar.style.removeProperty("color-scheme");
       return;
     }
-    const [r, g, b] = rgb;
-    const boosted = lazy.boosts.resolveColor(
-      browser.browsingContext,
-      (0xff000000 | (b << 16) | (g << 8) | r) >>> 0
-    );
-    const shown = [
-      boosted & 0xff,
-      (boosted >>> 8) & 0xff,
-      (boosted >>> 16) & 0xff,
-    ];
-    toolbar.style.backgroundColor = `rgb(${shown})`;
+    toolbar.style.backgroundColor = `rgb(${rgb})`;
     toolbar.style.colorScheme =
-      relativeLuminance(shown) > 0.179 ? "light" : "dark";
+      relativeLuminance(rgb) > 0.179 ? "light" : "dark";
   }
 
   onLocationChange(webProgress, request, location) {
@@ -341,15 +325,6 @@ export class ZenBrowserToolbar extends ZenUIComponent {
       subject &&
       subject.QueryInterface(Ci.nsIPermission).type !== "zen-developer-mode"
     ) {
-      return;
-    }
-    if (topic === "zen-boosts-update") {
-      for (const tab of this.window.gBrowser.tabs) {
-        const entry = this.#entries.get(tab.linkedBrowser);
-        if (entry?.sampled) {
-          this.setColor(tab.linkedBrowser, entry.sampledColor);
-        }
-      }
       return;
     }
     this.refresh();

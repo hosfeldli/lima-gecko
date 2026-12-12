@@ -13,7 +13,6 @@ const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
   FeatureCallout: "resource:///modules/asrouter/FeatureCallout.sys.mjs",
-  gZenBoostsManager: "resource:///modules/zen/boosts/ZenBoostsManager.sys.mjs",
   isDeveloperModeAllowed:
     "resource:///modules/zen/browsertoolbar/ZenBrowserToolbar.sys.mjs",
   isDeveloperModeUnlocked:
@@ -58,7 +57,6 @@ export class nsZenSiteDataPanel {
     const button = this.window.MozXULElement.parseXULToFragment(`
       <box id="zen-site-data-icon-button" role="button" align="center" class="identity-box-button" delegatesanchor="true">
         <image />
-        <box class="zen-site-data-boost-animation"><box class="zen-site-data-boost-strip"/></box>
       </box>
     `);
     this.anchor = button.querySelector("#zen-site-data-icon-button");
@@ -93,7 +91,6 @@ export class nsZenSiteDataPanel {
     this.anchor.addEventListener("click", this);
     const kCommandIDs = [
       "zen-site-data-header-share",
-      "zen-site-data-header-boost",
       "zen-site-data-header-bookmark",
       "zen-site-data-security-info",
       "zen-site-data-actions",
@@ -108,12 +105,10 @@ export class nsZenSiteDataPanel {
   }
 
   #initBrowserListeners() {
-    Services.obs.addObserver(this, "zen-boosts-update");
     const progressListener = {
       onLocationChange: (aWebProgress, _aRequest, aLocation) => {
         if (aWebProgress.isTopLevel) {
           this.#updateCopyUrlButton(aLocation);
-          this.checkIfTabIsBoosted();
         }
       },
     };
@@ -121,41 +116,10 @@ export class nsZenSiteDataPanel {
     this.window.addEventListener(
       "unload",
       () => {
-        Services.obs.removeObserver(this, "zen-boosts-update");
         this.window.gBrowser.removeProgressListener(progressListener);
       },
       { once: true }
     );
-  }
-
-  observe(subject, topic) {
-    switch (topic) {
-      case "zen-boosts-update":
-        this.checkIfTabIsBoosted();
-        break;
-    }
-  }
-
-  #getCurrentDomain() {
-    try {
-      return this.window.gBrowser.currentURI.host;
-    } catch {
-      return "";
-    }
-  }
-
-  checkIfTabIsBoosted() {
-    const domain = this.#getCurrentDomain();
-    const isBoosted = lazy.gZenBoostsManager.registeredBoostForDomain(domain);
-    if (isBoosted) {
-      this.anchor.setAttribute("boosting", "true");
-    } else {
-      this.anchor.removeAttribute("boosting");
-    }
-    // Force a reflow to ensure the attribute change is applied before any potential animation.
-    if (this.unifiedPanel.state === "open") {
-      this.anchor.getBoundingClientRect();
-    }
   }
 
   #initCopyUrlButton() {
@@ -240,130 +204,10 @@ export class nsZenSiteDataPanel {
 
   #preparePanel() {
     this.#resetSiteOptionsList();
-    this.#setSiteBoost();
     this.#setSitePermissions();
     this.#setSiteSecurityInfo();
     this.#setSiteHeader();
     this.#setAddonsOverflow();
-  }
-
-  #setSiteBoost() {
-    const domain = this.#getCurrentDomain();
-    const uri = this.window.gBrowser.currentURI;
-    const canBoostSite = lazy.gZenBoostsManager.canBoostSite(uri);
-
-    const list = this.document.getElementById("zen-site-data-boost-list");
-    const section = list.closest(".zen-site-data-section");
-    section.hidden = true;
-
-    if (!canBoostSite) {
-      return;
-    }
-
-    /* Boosts panel */
-
-    const boosts = lazy.gZenBoostsManager.loadBoostsFromStore(domain);
-    let validBoostCount = 0;
-
-    if (boosts) {
-      const activeBoostId = lazy.gZenBoostsManager.getActiveBoostId(domain);
-      boosts.forEach(boost => {
-        const boostData = boost.boostEntry.boostData;
-        if (!boostData.changeWasMade) {
-          return;
-        }
-        validBoostCount++;
-
-        const enabled = boost.id === activeBoostId;
-        list.appendChild(
-          this.#createBoostPanelItem(
-            "boost-brush",
-            boostData.boostName,
-            "zen-site-data-toggle-boost",
-            boost,
-            enabled
-          )
-        );
-      });
-    }
-    section.hidden = validBoostCount === 0;
-  }
-
-  #updateSiteBoost() {
-    const boostList = this.document.getElementById("zen-site-data-boost-list");
-    boostList.innerHTML = "";
-
-    this.#setSiteBoost();
-  }
-
-  #createBoostPanelItem(
-    iconClass,
-    title,
-    actionId,
-    boost = null,
-    enabled = false
-  ) {
-    const container = this.document.createXULElement("hbox");
-    container.classList.add("permission-popup-boost-item");
-
-    container.setAttribute("align", "center");
-    container.setAttribute("role", "group");
-    container.setAttribute("data-action-id", actionId);
-    container.setAttribute("state", "enabled");
-
-    if (boost) {
-      container.setAttribute("data-boost-id", boost.id);
-      container.setAttribute("state", enabled ? "enabled" : "disabled");
-    }
-
-    const img = this.document.createXULElement("toolbarbutton");
-    img.classList.add(
-      "permission-popup-boost-icon",
-      "zen-site-data-boost-icon"
-    );
-    img.setAttribute("closemenu", "none");
-    img.classList.add(iconClass);
-
-    const labelContainer = this.document.createXULElement("vbox");
-    labelContainer.setAttribute("flex", "1");
-    labelContainer.setAttribute("align", "start");
-    labelContainer.classList.add("permission-popup-boost-label-container");
-
-    const nameLabel = this.document.createXULElement("label");
-    nameLabel.setAttribute("flex", "1");
-    nameLabel.setAttribute("class", "permission-popup-boost-label");
-    nameLabel.textContent = title || "";
-    labelContainer.appendChild(nameLabel);
-
-    const stateLabel = this.document.createXULElement("label");
-    stateLabel.setAttribute("class", "zen-permission-popup-boost-state-label");
-    const stateLabelId = enabled
-      ? "zen-site-data-protections-enabled"
-      : "zen-site-data-protections-disabled";
-    this.document.l10n.formatMessages([stateLabelId]).then(([labelContent]) => {
-      stateLabel.textContent = labelContent.value;
-    });
-    labelContainer.appendChild(stateLabel);
-
-    container.appendChild(img);
-    container.appendChild(labelContainer);
-
-    if (boost) {
-      const editorButton = this.document.createXULElement("toolbarbutton");
-      editorButton.setAttribute("data-action-id", "zen-site-data-edit-boost");
-      editorButton.setAttribute("data-boost-id", boost.id);
-      editorButton.classList.add("zen-permission-popup-boost-editor-button");
-      container.appendChild(editorButton);
-
-      editorButton.addEventListener("click", event => {
-        event.stopPropagation(); // Prevents the container event
-        this.#onBoostClick(event);
-      });
-    }
-
-    container.addEventListener("click", this.#onBoostClick.bind(this));
-
-    return container;
   }
 
   #setAddonsOverflow() {
@@ -396,17 +240,6 @@ export class nsZenSiteDataPanel {
         urlbarButton?.getAttribute("data-l10n-id") ||
           "zen-site-data-header-reader-mode"
       );
-    }
-    {
-      const button = this.document.getElementById("zen-site-data-header-boost");
-      const canBoost = lazy.gZenBoostsManager.canBoostSite(
-        this.window.gBrowser.currentURI
-      );
-      if (canBoost) {
-        button.removeAttribute("disabled");
-      } else {
-        button.setAttribute("disabled", "true");
-      }
     }
     {
       const button = this.document.getElementById(
@@ -449,8 +282,6 @@ export class nsZenSiteDataPanel {
       "zen-site-data-settings-list"
     );
     settingsList.innerHTML = "";
-    const boostList = this.document.getElementById("zen-site-data-boost-list");
-    boostList.innerHTML = "";
   }
 
   #setSiteSecurityInfo() {
@@ -748,13 +579,6 @@ export class nsZenSiteDataPanel {
         this.window.gIdentityHandler._openPopup(event);
         break;
       }
-      case "zen-site-data-header-boost": {
-        const domain = this.#getCurrentDomain();
-        const uri = this.window.gBrowser.currentURI;
-        const boost = lazy.gZenBoostsManager.createNewBoost(domain);
-        lazy.gZenBoostsManager.openBoostWindow(this.window, boost, uri);
-        break;
-      }
       case "zen-site-data-actions": {
         const button = this.document.getElementById("zen-site-data-actions");
         const popup = this.document.getElementById("zenSiteDataActions");
@@ -848,37 +672,6 @@ export class nsZenSiteDataPanel {
           "data-l10n-id",
           this.#getPermissionStateLabelId(label._permission)
         );
-    }
-  }
-
-  #onBoostClick(event) {
-    const target = event.target.closest("[data-action-id]");
-    if (!target) {
-      return;
-    }
-
-    const actionId = target.getAttribute("data-action-id");
-    const domain = this.#getCurrentDomain();
-
-    switch (actionId) {
-      case "zen-site-data-toggle-boost": {
-        const boostId = target.getAttribute("data-boost-id");
-
-        lazy.gZenBoostsManager.toggleBoostActiveForDomain(domain, boostId);
-        this.#updateSiteBoost();
-        break;
-      }
-      case "zen-site-data-edit-boost": {
-        const boostId = target.getAttribute("data-boost-id");
-        const uri = this.window.gBrowser.currentURI;
-        const boost = lazy.gZenBoostsManager.loadBoostFromStore(
-          domain,
-          boostId
-        );
-        lazy.gZenBoostsManager.openBoostWindow(this.window, boost, uri);
-        this.unifiedPanel.hidePopup();
-        break;
-      }
     }
   }
 

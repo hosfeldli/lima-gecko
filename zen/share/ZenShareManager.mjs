@@ -8,7 +8,6 @@ import { nsZenThemePicker } from "resource:///modules/zen/ZenGradientGenerator.m
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  gZenBoostsManager: "resource:///modules/zen/boosts/ZenBoostsManager.sys.mjs",
   TabStateCache:
     "moz-src:///browser/components/sessionstore/TabStateCache.sys.mjs",
   ZenShareClient: "resource:///modules/zen/share/ZenShareClient.sys.mjs",
@@ -389,48 +388,9 @@ class nsZenShareManager extends nsZenDOMOperatedFeature {
     if (share.type === "split-view") {
       // Split views are light enough to open right away, no preview step.
       this.#openSharedSplitView(browser, share);
-    } else if (share.type === "boost") {
-      this.#openSharedBoost(browser, share);
     } else {
       this.#showImportOverlay(browser, share);
     }
-  }
-
-  async #openSharedBoost(browser, share) {
-    let preview;
-    try {
-      preview = await lazy.ZenShareClient.fetchSharePreview(share);
-    } catch (e) {
-      console.error("ZenShare: could not load shared boost:", e);
-      gZenUIManager.showToast("zen-boost-receive-error-toast", {
-        timeout: 6000,
-      });
-      return;
-    }
-    if (
-      preview.doc.shared.type !== "boost" ||
-      !lazy.gZenBoostsManager.isValidSharedDomain(preview.doc.shared.domain)
-    ) {
-      gZenUIManager.showToast("zen-boost-receive-error-toast", {
-        timeout: 6000,
-      });
-      return;
-    }
-    const tab = gBrowser.getTabForBrowser(browser);
-    if (!tab?.hasAttribute("zen-empty-tab")) {
-      gZenWorkspaces.selectEmptyTab();
-      if (tab) {
-        gBrowser.removeTab(tab, {
-          closeWindowWithLastTab: false,
-          skipSessionStore: true,
-        });
-      }
-    }
-    lazy.gZenBoostsManager.receiveBoost(
-      window,
-      preview.doc.shared,
-      preview.name
-    );
   }
 
   async #openSharedSplitView(browser, share) {

@@ -24,10 +24,6 @@
                         data-l10n-id="zen-site-data-header-screenshot"
                         command="Browser:Screenshot"
                         flex="1" />
-        <toolbarbutton id="zen-site-data-header-boost"
-                        class="zen-squircle-before zen-raised-button"
-                        data-l10n-id="zen-site-data-header-boost"
-                        flex="1" />
         <toolbarbutton id="zen-site-data-header-bookmark"
                         class="zen-squircle-before zen-raised-button"
                         data-l10n-id="zen-site-data-header-bookmark"
@@ -76,14 +72,6 @@
                         class="subviewbutton panel-subview-footer-button unified-extensions-manage-extensions"
                         data-l10n-id="unified-extensions-manage-extensions"
                         hidden="true" />
-      </vbox>
-      <vbox class="zen-site-data-section">
-        <hbox class="zen-site-data-section-header">
-          <label data-l10n-id="zen-site-data-boosts" flex="1" />
-        </hbox>
-        <vbox id="zen-site-data-boost-list">
-          <!-- settings will be inserted here -->
-        </vbox>
       </vbox>
       <vbox class="zen-site-data-section">
         <hbox class="zen-site-data-section-header">

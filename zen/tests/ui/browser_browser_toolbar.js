@@ -249,20 +249,6 @@ add_task(async function test_split_pane_follows_page_header() {
   );
   is(toolbar.style.colorScheme, "dark", "A dark header gets light text");
 
-  const context = headerTab.linkedBrowser.browsingContext;
-  context.zenBoostsData = 0xff00ff00;
-  Services.obs.notifyObservers(null, "zen-boosts-update");
-  await TestUtils.waitForCondition(
-    () => backgroundOf(toolbar) !== `rgb(${HEADER_COLOR})`,
-    "A boost on the page tints the sampled colour too"
-  );
-  context.zenBoostsData = 0;
-  Services.obs.notifyObservers(null, "zen-boosts-update");
-  await TestUtils.waitForCondition(
-    () => backgroundOf(toolbar) === `rgb(${HEADER_COLOR})`,
-    "Removing the boost restores the sampled colour"
-  );
-
   await SpecialPowers.pushPrefEnv({
     set: [["zen.browser-toolbar.tint-from-page", false]],
   });

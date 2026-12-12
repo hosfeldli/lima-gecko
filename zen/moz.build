@@ -7,7 +7,6 @@ EXTRA_PP_COMPONENTS += [
 ]
 
 DIRS += [
-    "boosts",
     "common",
     "compact-mode",
     "browser-toolbar",
