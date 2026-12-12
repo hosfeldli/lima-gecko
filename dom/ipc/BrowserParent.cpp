@@ -117,6 +117,7 @@
 #include "mozilla/NullPrincipal.h"
 #include "mozilla/ProfilerLabels.h"
 #include "mozilla/WebBrowserPersistDocumentParent.h"
+#include "mozilla/ZenBlockedShortcuts.h"
 #include "mozilla/dom/CanonicalBrowsingContext.h"
 #include "mozilla/dom/CrashReport.h"
 #include "mozilla/dom/WindowGlobalParent.h"
@@ -2847,6 +2848,9 @@ mozilla::ipc::IPCResult BrowserParent::RecvReplyKeyEvent(
   // was ignored in the child.  In the case, we should ignore it too because the
   // focused web app didn't have a chance to prevent its default.
   if (aEvent.PropagationStopped()) {
+    RefPtr<Element> frameElement = mFrameElement;
+    zen::ZenBlockedShortcuts::OnKeyPressSuppressedByContent(frameElement,
+                                                           aEvent);
     return IPC_OK();
   }
 
