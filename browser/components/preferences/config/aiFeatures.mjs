@@ -1488,52 +1488,6 @@ SettingGroupManager.registerGroups({
                   },
                 ],
               },
-              {
-                control: "moz-box-item",
-                items: [
-                  {
-                    id: "aiControlPdfjsAltTextSelect",
-                    l10nId: "preferences-ai-controls-pdfjs-control",
-                    control: "moz-select",
-                    controlAttrs: {
-                      inputlayout: "inline-end",
-                    },
-                    supportPage: "pdf-alt-text",
-                    options: [...AI_CONTROL_OPTIONS],
-                  },
-                ],
-              },
-              {
-                control: "moz-box-item",
-                items: [
-                  {
-                    id: "aiControlSmartTabGroupsSelect",
-                    l10nId:
-                      "preferences-ai-controls-tab-group-suggestions-control",
-                    control: "moz-select",
-                    controlAttrs: {
-                      inputlayout: "inline-end",
-                    },
-                    supportPage: "how-use-ai-enhanced-tab-groups",
-                    options: [...AI_CONTROL_OPTIONS],
-                  },
-                ],
-              },
-              {
-                control: "moz-box-item",
-                items: [
-                  {
-                    id: "aiControlLinkPreviewKeyPointsSelect",
-                    l10nId: "preferences-ai-controls-key-points-control",
-                    control: "moz-select",
-                    controlAttrs: {
-                      inputlayout: "inline-end",
-                    },
-                    supportPage: "use-link-previews-firefox",
-                    options: [...AI_CONTROL_OPTIONS],
-                  },
-                ],
-              },
             ],
           },
         ],
