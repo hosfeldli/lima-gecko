@@ -470,6 +470,7 @@ export var SearchUIUtils = {
       },
     });
 
+    window.gZenGlanceManager?.onSearchSelectCommand(where);
     lazy.BrowserSearchTelemetry.recordSearch(
       window.gBrowser.selectedBrowser,
       engine,
