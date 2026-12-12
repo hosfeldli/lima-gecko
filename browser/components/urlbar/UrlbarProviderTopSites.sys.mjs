@@ -153,7 +153,21 @@ export class UrlbarProviderTopSites extends UrlbarProvider {
       queryContext.maxResults,
       lazy.TOP_SITES_MAX_SITES_PER_ROW * UrlbarProviderTopSites.topSitesRows
     );
-    sites = sites.slice(0, numTopSites);
+    const showPinned = Services.prefs.getBoolPref(
+      "zen.urlbar.show-pinned",
+      false
+    );
+    const showSponsored = Services.prefs.getBoolPref(
+      "zen.urlbar.show-sponsored",
+      false
+    );
+    sites = sites
+      .filter(
+        site =>
+          (showPinned || !site.isPinned) &&
+          (showSponsored || !site.sponsored_position)
+      )
+      .slice(0, numTopSites);
 
     sites = sites.map(link => {
       let site = {
