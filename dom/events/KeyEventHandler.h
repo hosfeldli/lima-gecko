@@ -17,6 +17,10 @@
 #include "nsIWeakReference.h"
 #include "nsString.h"
 
+namespace zen {
+class ZenGlobalShortcuts;
+}  // namespace zen
+
 namespace mozilla {
 
 namespace layers {
@@ -43,6 +47,8 @@ enum ReservedKey : uint8_t {
 };
 
 class KeyEventHandler final {
+  friend class zen::ZenGlobalShortcuts;
+
  public:
   NS_INLINE_DECL_REFCOUNTING(KeyEventHandler)
 
