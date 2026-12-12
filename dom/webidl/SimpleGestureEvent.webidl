@@ -132,6 +132,9 @@ interface SimpleGestureEvent : MouseEvent
    */
   attribute unsigned long allowedDirections;
 
+  attribute double swipeSuccessThreshold;
+  attribute double swipeSuccessVelocityContribution;
+
   /* Direction of a gesture. Diagonals are indicated by OR'ing the
    * applicable constants together.
    *
