@@ -27,6 +27,7 @@ const lazy = XPCOMUtils.declareLazy({
     "moz-src:///browser/components/sessionstore/SessionWriter.sys.mjs",
   SessionWriter:
     "moz-src:///browser/components/sessionstore/SessionWriter.sys.mjs",
+  ZenSessionStore: "resource:///modules/zen/ZenSessionManager.sys.mjs",
 });
 
 const DEK_NAME_SESSIONSTORE = "sessionstore";
@@ -450,6 +451,7 @@ export class SessionFile {
     }
     SessionFile.#readOrigin = result.origin;
 
+    await lazy.ZenSessionStore.readFile();
     return { ...result, noFilesFound, fileStates };
   }
 
