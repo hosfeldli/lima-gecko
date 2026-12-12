@@ -4,7 +4,6 @@
 
 import { ContainerEditor } from "chrome://browser/content/usercontext/ContainerEditor.mjs";
 
-const ANCHOR_ID = "userContext-icons";
 const ANCHOR_PINNED_CLASS = "container-anchor-pinned";
 
 const lazy = {};
@@ -80,7 +79,7 @@ export const ContainerCreationPanel = {
     createButton.addEventListener("click", onCreate);
     cancelButton.addEventListener("click", onCancel);
 
-    let anchor = doc.getElementById(ANCHOR_ID);
+    let anchor = win.gNavToolbox;
 
     panel.addEventListener("popupshown", () => editor.focus(), { once: true });
     panel.addEventListener(
@@ -99,6 +98,6 @@ export const ContainerCreationPanel = {
       anchor.hidden = false;
     }
 
-    panel.openPopup(anchor, "bottomright topright");
+    panel.openPopup(anchor, win.gZenUIManager.panelUIPosition(panel, anchor));
   },
 };
