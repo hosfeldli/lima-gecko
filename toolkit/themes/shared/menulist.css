@@ -55,7 +55,7 @@
 
 :host(:not([native])) {
   appearance: none;
-  background-color: var(--select-background-color);
+  background-color: light-dark(rgba(0,0,0,.1), rgba(255,255,255,.1));
   color: var(--select-text-color);
   border: var(--select-border);
   border-radius: var(--select-border-radius);
