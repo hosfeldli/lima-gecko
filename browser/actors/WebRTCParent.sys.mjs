@@ -144,6 +144,7 @@ export class WebRTCParent extends JSWindowActorParent {
 
     let tabbrowser = browser.documentGlobal.gBrowser;
     if (tabbrowser) {
+      browser.documentGlobal.gZenMediaController.updateMediaSharing(state);
       tabbrowser.updateBrowserSharing(browser, {
         webRTC: state,
       });
