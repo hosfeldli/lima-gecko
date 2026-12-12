@@ -952,11 +952,16 @@ class MuxerUnifiedComplete extends UrlbarMuxer {
       state.context.heuristicResult &&
       state.context.heuristicResult.providerName !=
         "UrlbarProviderHeuristicFallback"
+      && !(
+        result.type == lazy.UrlbarShared.RESULT_TYPE.SEARCH &&
+        state.context.heuristicResult?.type == lazy.UrlbarShared.RESULT_TYPE.URL
+      )
     ) {
       return false;
     }
 
     if (result.providerName == "UrlbarProviderTabToSearch") {
+      return false;
       // Discard the result if a tab-to-search result was added already.
       if (!state.canAddTabToSearch) {
         return false;
@@ -1642,7 +1647,9 @@ class MuxerUnifiedComplete extends UrlbarMuxer {
       usedLimits.maxResultCount++;
     }
 
+    if (!(result.heuristic && result.source == lazy.UrlbarShared.RESULT_SOURCE.ZEN_ACTIONS)) {
     state.usedResultSpan += span;
+    }
     this._updateStatePostAdd(result, state);
 
     return true;
