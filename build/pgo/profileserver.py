@@ -9,6 +9,7 @@ import glob
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -24,7 +25,14 @@ from mozprofile.permissions import ServerLocations
 from mozrunner import CLI, FirefoxRunner
 from pgo_metrics import record_marker, report_perfherder, stage, suite
 
-PORT = 8888
+
+def find_free_port():
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind(("", 0))
+        return s.getsockname()[1]
+
+
+PORT = find_free_port()
 
 PATH_MAPPINGS = {
     "/webkit/PerformanceTests": "third_party/webkit/PerformanceTests",
@@ -436,6 +444,10 @@ if __name__ == "__main__":
             "http://localhost:%d/index.html?extendedCorpus=%s"
             % (PORT, str(has_extended_corpus).lower())
         ]
+        env["ZEN_PGO_UI_TRAINING_URLS"] = ",".join(
+            "http://localhost:%d/blueprint/%s" % (PORT, page)
+            for page in ("sample.html", "elements.html", "grid.html", "forms.html")
+        )
         runner = FirefoxRunner(
             profile=profile,
             binary=binary,
