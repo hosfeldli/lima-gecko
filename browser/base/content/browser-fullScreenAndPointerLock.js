@@ -527,29 +527,11 @@ var FullScreen = {
     // _menubarShift originates from Cocoa widget code as a very precise
     // double. We don't need that kind of precision in our CSS.
     shiftSize = shiftSize.toFixed(2);
-    let translate = shiftSize > 0 ? `0 ${shiftSize}px` : "";
     gNavToolbox.classList.toggle("fullscreen-floating-toolbox", shiftSize > 0);
     gNavToolbox.style.setProperty(
       "--fullscreen-menubar-shift",
       shiftSize > 0 ? `${shiftSize}px` : ""
     );
-    let elementsToTranslate = [
-      gNavToolbox,
-      document.getElementById("vertical-tabs"),
-    ];
-    if (
-      !Services.prefs.getBoolPref(
-        "layout.css.anchor-positioning.follows-transforms.enabled"
-      )
-    ) {
-      let searchbar = document.getElementById("searchbar-new");
-      elementsToTranslate.push(gURLBar.panel, searchbar?.panel);
-    }
-    for (let element of elementsToTranslate) {
-      if (element) {
-        element.style.translate = translate;
-      }
-    }
     this._currentToolbarShift = shiftSize;
   },
 
