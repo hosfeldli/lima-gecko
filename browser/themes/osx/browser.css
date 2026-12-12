@@ -43,7 +43,7 @@
   &:-moz-locale-dir(ltr) {
     /* Traffic-light spacing; rem space tokens don't preserve 12px under macOS 11px root. */
     /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
-    margin-inline: 12px 0;
+    margin-inline: 12px 4px;
 
     @media (-moz-mac-rtl) {
       /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
@@ -155,10 +155,6 @@
   .tab-group-label {
     margin-block: 1px 0;
   }
-}
-
-.tabbrowser-tab:not(:hover) > .tab-stack > .tab-content .tab-icon-image:not([selected], [multiselected]) {
-  opacity: var(--opacity-deemphasized);
 }
 
 /*
