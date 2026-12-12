@@ -414,6 +414,8 @@ document.addEventListener(
                 opened: SidebarController._state.launcherExpanded,
               });
             });
+          } else {
+            SidebarController.toggle();
           }
           break;
         case "key_gotoHistory":
