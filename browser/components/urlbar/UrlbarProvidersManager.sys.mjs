@@ -935,6 +935,7 @@ export class Query {
     if (
       result.heuristic &&
       this.context.searchMode &&
+      !(this.context.searchMode.source === lazy.UrlbarShared.RESULT_SOURCE.ZEN_ACTIONS && result.payload?.zenAction) &&
       (!this.context.trimmedSearchString ||
         (!this.context.searchMode.engineName && !result.autofill))
     ) {
@@ -1090,6 +1091,7 @@ function updateSourcesIfEmpty(context) {
             lazy.UrlbarShared.TOKEN_TYPE.RESTRICT_OPENPAGE,
             lazy.UrlbarShared.TOKEN_TYPE.RESTRICT_SEARCH,
             lazy.UrlbarShared.TOKEN_TYPE.RESTRICT_ACTION,
+            lazy.UrlbarShared.TOKEN_TYPE.RESTRICT_WORKSPACE,
           ]).includes(t.type)
         );
 
@@ -1140,6 +1142,14 @@ function updateSourcesIfEmpty(context) {
         break;
       case lazy.UrlbarShared.RESULT_SOURCE.OTHER_NETWORK:
         if (!context.isPrivate && !restrictTokenType) {
+          acceptedSources.push(source);
+        }
+        break;
+      case lazy.UrlbarShared.RESULT_SOURCE.WORKSPACES:
+        if (
+          restrictTokenType === lazy.UrlbarShared.TOKEN_TYPE.RESTRICT_WORKSPACE ||
+          !restrictTokenType
+        ) {
           acceptedSources.push(source);
         }
         break;
