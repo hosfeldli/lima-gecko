@@ -484,6 +484,7 @@
 #include "prtime.h"
 #include "prtypes.h"
 #include "xpcpublic.h"
+#include "mozilla/ZenStyleSheetCache.h"
 
 // clang-format off
 #include "mozilla/Encoding.h"
@@ -3505,6 +3506,11 @@ void Document::FillStyleSetUserAndUASheets() {
       styleSet.AppendStyleSheet(*aSheet);
     }
   };
+
+  if (IsInChromeDocShell()) {
+    // The mods sheet is only used in the chrome docshell.
+    MaybeAppend(zen::ZenStyleSheetCache::Singleton()->GetModsSheet());
+  }
 
   MaybeAppend(IsInChromeDocShell() ? cache->GetUserChromeSheet()
                                    : cache->GetUserContentSheet());
