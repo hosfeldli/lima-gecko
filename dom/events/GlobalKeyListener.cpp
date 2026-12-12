@@ -17,6 +17,8 @@
 #include "mozilla/ShortcutKeys.h"
 #include "mozilla/StaticPtr.h"
 #include "mozilla/TextEvents.h"
+#include "mozilla/ZenBlockedShortcuts.h"
+#include "mozilla/ZenGlobalShortcuts.h"
 #include "mozilla/dom/Document.h"
 #include "mozilla/dom/Element.h"
 #include "mozilla/dom/Event.h"
@@ -92,6 +94,7 @@ static void BuildHandlerChain(nsIContent* aContent,
 
 void GlobalKeyListener::WalkHandlers(dom::KeyboardEvent* aKeyEvent) {
   if (aKeyEvent->DefaultPrevented()) {
+    zen::ZenBlockedShortcuts::OnKeyEventPreventedByContent(this, aKeyEvent);
     return;
   }
 
@@ -383,6 +386,7 @@ GlobalKeyListener::WalkHandlersResult GlobalKeyListener::WalkHandlersAndExecute(
         result.mMeaningfulHandlerFound = true;
         result.mReservedHandlerForChromeFound =
             IsReservedKey(widgetKeyboardEvent, handler);
+        result.mHandler = handler;
         // Only set relevantCommand if the handler can be executed for the
         // command.
         if (CanHandle(handler, true)) {
@@ -471,6 +475,9 @@ bool GlobalKeyListener::IsReservedKey(WidgetKeyboardEvent* aKeyEvent,
     return false;
   }
   ReservedKey reserved = aHandler->GetIsReserved();
+  if (zen::ZenBlockedShortcuts::IsPreferredByZen(aHandler)) {
+    reserved = ReservedKey_True;
+  }
   // reserved="true" means that the key is always reserved. reserved="false"
   // means that the key is never reserved. Otherwise, we check site-specific
   // permissions.
@@ -559,6 +566,7 @@ void XULKeySetGlobalKeyListener::AttachKeyHandler(
 
   aElementTarget->SetProperty(nsGkAtoms::listener, handler.forget().take(),
                               nsPropertyTable::SupportsDtorFunc, true);
+  zen::ZenGlobalShortcuts::AttachKeyset(aElementTarget);
 }
 
 //
@@ -568,6 +576,7 @@ void XULKeySetGlobalKeyListener::AttachKeyHandler(
 //
 void XULKeySetGlobalKeyListener::DetachKeyHandler(
     dom::Element* aElementTarget) {
+  zen::ZenGlobalShortcuts::DetachKeyset(aElementTarget);
   // Only attach if we're really in a document
   nsCOMPtr<dom::Document> doc = aElementTarget->GetUncomposedDoc();
   if (!doc) {
