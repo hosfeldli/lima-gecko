@@ -79,7 +79,7 @@ export var UpdateUtils = {
           replacement = Services.appinfo.name;
           break;
         case "VERSION":
-          replacement = Services.appinfo.version;
+          replacement = AppConstants.ZEN_FIREFOX_VERSION;
           break;
         case "BUILD_ID":
           replacement = Services.appinfo.appBuildID;
