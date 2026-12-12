@@ -50,6 +50,10 @@ const engineTypeToMetadata = {
     iconSrc: "chrome://global/skin/icons/settings.svg",
     l10nId: "sync-currently-syncing-settings",
   },
+  workspaces: {
+    iconSrc: "chrome://devtools/skin/images/tool-storage.svg",
+    l10nId: "sync-currently-syncing-workspaces",
+  },
 };
 
 /**
